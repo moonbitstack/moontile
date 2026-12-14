@@ -15,6 +15,7 @@ jobs:
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-26.04, macos-26, windows-2025]
     runs-on: ${{ matrix.os }}
@@ -32,7 +33,19 @@ jobs:
       - name: install-windows
         if: ${{ runner.os == 'Windows' }}
         run: |
-          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser; irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+          for ($i = 1; $i -le 3; $i++) {
+            try {
+              if (Test-Path "$env:USERPROFILE\.moon\.install") {
+                Remove-Item -Recurse -Force "$env:USERPROFILE\.moon\.install" -ErrorAction SilentlyContinue
+              }
+              irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+              if (Test-Path "$env:USERPROFILE\.moon\bin\moon.exe") { break }
+            } catch {
+              if ($i -eq 3) { throw }
+              Start-Sleep -Seconds 5
+            }
+          }
           "C:\Users\runneradmin\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
 
       - name: post install
