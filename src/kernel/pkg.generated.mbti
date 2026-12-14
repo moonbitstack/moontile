@@ -1,0 +1,102 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moontile/kernel"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moontile/layout",
+}
+
+// Values
+pub fn conv2d_spec(String, h~ : Int32, w~ : Int32, kh~ : Int32, kw~ : Int32, stride? : Int32, pad? : Int32, staged? : Bool) -> KernelSpec
+
+pub fn elementwise_spec(String, ElemOp, Int32, block? : Int32, staged? : Bool) -> KernelSpec
+
+pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool) -> KernelSpec
+
+pub fn gemm_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool, stages? : Int32, swizzle? : @layout.Swizzle?) -> KernelSpec
+
+pub fn parse_tile_attr(String) -> TileAttr raise Refused
+
+pub fn rmsnorm_spec(String, rows~ : Int32, cols~ : Int32, eps? : Double, staged? : Bool) -> KernelSpec
+
+// Errors
+pub(all) suberror Refused {
+  InvalidSpec(String)
+  UnsupportedOp(String)
+  BackendFailure(String)
+  OutOfBounds(String)
+  RaceDetected(String)
+  BarrierDeadlock(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BufferDesc {
+  name : String
+  len : Int32
+  read_only : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ElemOp {
+  Add
+  Sub
+  Mul
+  Div
+  Relu
+  Scale(Double)
+  Fma(Double, Double)
+}
+
+pub(all) struct KernelSpec {
+  name : String
+  tier : KernelTier
+  op : TileOp
+  inputs : Array[BufferDesc]
+  outputs : Array[BufferDesc]
+  workgroup : (Int32, Int32, Int32)
+}
+
+pub(all) enum KernelTier {
+  Auto(block~ : Array[Int32])
+  Staged(block~ : Array[Int32], stages~ : Int32, shared_bytes~ : Int32, swizzle~ : @layout.Swizzle?)
+  Raw(wgsl~ : String, entry~ : String, workgroup~ : (Int32, Int32, Int32))
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MemorySpace {
+  Global
+  Shared
+  Fragment
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ReduceKind {
+  Sum
+  Max
+  Min
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TileAttr {
+  tier : String
+  block : Array[Int32]
+  stages : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TileOp {
+  Elementwise(ElemOp)
+  Gemm(m~ : Int32, n~ : Int32, k~ : Int32)
+  RmsNorm(rows~ : Int32, cols~ : Int32, eps~ : Double)
+  Conv2d(h~ : Int32, w~ : Int32, kh~ : Int32, kw~ : Int32, stride~ : Int32, pad~ : Int32)
+  FlashAttn(seq_len~ : Int32, head_dim~ : Int32)
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait TileBackend {
+  fn name(Self) -> String
+  fn execute(Self, KernelSpec, Array[Array[Double]]) -> Array[Array[Double]] raise
+}

@@ -1,0 +1,27 @@
+import {
+  "moonbitlang/core/bench",
+  "moonbitstack/moonnaga",
+  "moonbitstack/moonnaga/back/wgsl",
+  "moonbitstack/moonnaga/build",
+  "moonbitstack/moonnaga/compile",
+  "moonbitstack/moonnaga/valid",
+  "moonbitstack/moonrand",
+  "moonbitstack/moontile/kernel",
+  "moonbitstack/moonwgpu",
+  "moonbitstack/moonwgpu/types",
+}
+
+import {
+  "moonbitstack/moonwgpu/hal/memory",
+} for "test"
+
+#cfg(target = "native")
+import {
+  "moonbitlang/core/env",
+  "moonbitstack/moontile/sim",
+  "moonbitstack/moonwgpu/hal/vulkan",
+} for "test"
+
+options(
+  targets: { "wgpu_vulkan_test.mbt": [ "native" ] },
+)

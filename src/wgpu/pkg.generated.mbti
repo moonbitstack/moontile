@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moontile/wgpu"
+
+import {
+  "moonbitstack/moonnaga",
+  "moonbitstack/moontile/kernel",
+  "moonbitstack/moonwgpu",
+}
+
+// Values
+pub fn autotune(@moonwgpu.Device, Array[@kernel.KernelSpec], Array[Array[Double]], adapter_name? : String, trials? : Int32, seed? : UInt64) -> TuneResult raise
+
+pub fn emit_naga(@kernel.KernelSpec) -> @moonnaga.Module raise @kernel.Refused
+
+pub fn emit_spirv(@kernel.KernelSpec) -> Bytes raise @kernel.Refused
+
+pub fn emit_wgsl(@kernel.KernelSpec) -> String raise @kernel.Refused
+
+// Errors
+
+// Types and methods
+pub(all) struct CandidateTiming {
+  name : String
+  workgroup : (Int32, Int32, Int32)
+  elapsed_ns : Int64
+  used_timestamp_query : Bool
+}
+
+pub(all) struct TuneResult {
+  best_index : Int32
+  best_spec : @kernel.KernelSpec
+  adapter_name : String
+  timings : Array[CandidateTiming]
+}
+
+pub struct WgpuBackend {
+  device : @moonwgpu.Device
+  adapter_name : String
+}
+pub fn WgpuBackend::execute(Self, @kernel.KernelSpec, Array[Array[Double]]) -> Array[Array[Double]] raise
+pub fn WgpuBackend::name(Self) -> String
+pub fn WgpuBackend::new(@moonwgpu.Device, adapter_name? : String) -> Self
+pub impl @kernel.TileBackend for WgpuBackend
+
+// Type aliases
+
+// Traits

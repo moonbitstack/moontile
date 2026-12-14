@@ -1,0 +1,5 @@
+import {
+  "moonbitstack/moontile",
+}
+
+pkgtype(kind: "executable")

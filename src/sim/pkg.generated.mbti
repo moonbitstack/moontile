@@ -1,0 +1,53 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moontile/sim"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moontile/kernel",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct SharedMem {
+  data : Array[Double]
+  mut reads : Int32
+  mut writes : Int32
+  config : SimConfig
+  // private fields
+}
+pub fn SharedMem::barrier(Self, Int32, Int32) -> Unit raise @kernel.Refused
+pub fn SharedMem::new(Int32, config? : SimConfig) -> Self
+pub fn SharedMem::read(Self, Int32, Int32) -> Double raise @kernel.Refused
+pub fn SharedMem::write(Self, Int32, Int32, Double) -> Unit raise @kernel.Refused
+
+pub struct SimBackend {
+  config : SimConfig
+}
+pub fn SimBackend::execute(Self, @kernel.KernelSpec, Array[Array[Double]]) -> Array[Array[Double]] raise
+pub fn SimBackend::name(Self) -> String
+pub fn SimBackend::new(config? : SimConfig) -> Self
+pub fn SimBackend::run_traced(Self, @kernel.KernelSpec, Array[Array[Double]]) -> (Array[Array[Double]], SimTrace) raise @kernel.Refused
+pub impl @kernel.TileBackend for SimBackend
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SimConfig {
+  check_races : Bool
+  check_bounds : Bool
+}
+pub fn SimConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SimTrace {
+  workgroups_run : Int32
+  barriers_hit : Int32
+  shared_reads : Int32
+  shared_writes : Int32
+  max_shared_used : Int32
+}
+
+// Type aliases
+
+// Traits

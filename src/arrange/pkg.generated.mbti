@@ -1,0 +1,41 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moontile/arrange"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moontile/layout",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Arrange {
+  base_shape : Array[Int32]
+  // private fields
+}
+pub fn Arrange::expand(Self, axis~ : Int32, factor~ : Int32) -> Self raise @layout.Refused
+pub fn Arrange::from_shape(Array[Int32]) -> Self raise @layout.Refused
+pub fn Arrange::pad(Self, before~ : Array[Int32], after~ : Array[Int32], mode? : PadMode) -> Self raise @layout.Refused
+pub fn Arrange::permute(Self, Array[Int32]) -> Self raise @layout.Refused
+pub fn Arrange::rank(Self) -> Int32
+pub fn Arrange::resolve(Self, Array[Int32]) -> (Int32, Bool) raise @layout.Refused
+pub fn Arrange::shape(Self) -> Array[Int32]
+pub fn Arrange::size(Self) -> Int32
+pub fn Arrange::slide(Self, window~ : Array[Int32], stride? : Array[Int32], dilation? : Array[Int32]) -> Self raise @layout.Refused
+pub fn Arrange::tile(Self, Array[Int32]) -> Self raise @layout.Refused
+pub fn Arrange::to_layout(Self) -> @layout.Layout?
+pub fn Arrange::zip(Self, Self) -> Self raise @layout.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PadMode {
+  Zero
+  Clamp
+  Reflect
+  Mask
+}
+
+// Type aliases
+
+// Traits

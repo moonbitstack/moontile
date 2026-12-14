@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moontile/cpu"
+
+import {
+  "moonbitstack/moontile/kernel",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct CpuBackend {
+  threads : Int32
+}
+pub fn CpuBackend::execute(Self, @kernel.KernelSpec, Array[Array[Double]]) -> Array[Array[Double]] raise
+pub fn CpuBackend::name(Self) -> String
+pub fn CpuBackend::new(threads? : Int32) -> Self
+pub impl @kernel.TileBackend for CpuBackend
+
+// Type aliases
+
+// Traits

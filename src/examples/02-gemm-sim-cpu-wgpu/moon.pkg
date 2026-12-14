@@ -1,0 +1,7 @@
+import {
+  "moonbitstack/moontile",
+  "moonbitstack/moonwgpu",
+  "moonbitstack/moonwgpu/hal/memory",
+}
+
+pkgtype(kind: "executable")
