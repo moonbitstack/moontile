@@ -144,7 +144,7 @@ fn build_gemm_module(
     let cond_c = fb.binary(@moonnaga.Less, col, n_u)
     let cond = fb.binary(@moonnaga.LogicalAnd, cond_r, cond_c)
     fb.if_then(cond, fn(b) {
-      let acc = b.local_var("acc", f32_ty, init=b.const_f32(0.0F))
+      let mut acc = b.const_f32(0.0F)
       let row_off = b.binary(@moonnaga.Multiply, row, k_u)
       for kk in 0..<k {
         let ku = b.const_u32(kk.reinterpret_as_uint())
@@ -154,15 +154,14 @@ fn build_gemm_module(
         let av = b.load(b.access(b.global_ptr(buf_a), a_idx))
         let bv = b.load(b.access(b.global_ptr(buf_b), b_idx))
         let prod = b.binary(@moonnaga.Multiply, av, bv)
-        let cur = b.load(acc)
-        b.store(acc, b.binary(@moonnaga.Add, cur, prod))
+        acc = b.binary(@moonnaga.Add, acc, prod)
       }
       let c_idx = b.binary(
         @moonnaga.Add,
         b.binary(@moonnaga.Multiply, row, n_u),
         col,
       )
-      b.store(b.access(b.global_ptr(buf_c), c_idx), b.load(acc))
+      b.store(b.access(b.global_ptr(buf_c), c_idx), acc)
     })
     fb.return_void()
   })
