@@ -15,6 +15,37 @@ pub fn CpuBackend::new(threads~ : Int32 = 4) -> CpuBackend {
 }
 
 ///|
+fn cpu_nd_output_shape(
+  spec : @kernel.KernelSpec,
+  flat_len : Int32,
+) -> Array[Int32] {
+  match spec.op {
+    Gemm(m~, n~, ..) => [m, n]
+    RmsNorm(rows~, cols~, ..) => [rows, cols]
+    FlashAttn(seq_len~, head_dim~) => [seq_len, head_dim]
+    Conv2d(h~, w~, kh~, kw~, stride~, pad~) =>
+      [(h + 2 * pad - kh) / stride + 1, (w + 2 * pad - kw) / stride + 1]
+    Elementwise(_) => [flat_len]
+  }
+}
+
+///|
+/// Execute `spec` on the CPU backend directly over `moonvec.NDArray` buffers.
+pub fn CpuBackend::execute_nd(
+  self : CpuBackend,
+  spec : @kernel.KernelSpec,
+  inputs : Array[@moonvec.NDArray],
+) -> Array[@moonvec.NDArray] raise {
+  let raw : Array[Array[Double]] = []
+  for nd in inputs {
+    raw.push(nd.to_doubles())
+  }
+  let outs = self.execute(spec, raw)
+  let shape = cpu_nd_output_shape(spec, outs[0].length())
+  outs.map(o => @moonvec.from_doubles(o, shape))
+}
+
+///|
 fn eval_elem(op : @kernel.ElemOp, a : Double, b : Double) -> Double {
   match op {
     Add => a + b

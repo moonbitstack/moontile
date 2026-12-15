@@ -80,6 +80,7 @@ pub(all) struct Swizzle {
 pub fn Swizzle::apply(Self, Int32) -> Int32
 pub fn Swizzle::new(Int32, Int32, Int32) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SymDim {
   Const(Int32)
   Param(String)
@@ -88,6 +89,7 @@ pub(all) enum SymDim {
   CeilDiv(SymDim, SymDim)
 }
 pub fn SymDim::eval(Self, Map[String, Int32]) -> Int32 raise Refused
+pub fn SymDim::simplify(Self) -> Self
 
 // Type aliases
 

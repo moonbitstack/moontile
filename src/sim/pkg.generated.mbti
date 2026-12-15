@@ -4,6 +4,7 @@ package "moonbitstack/moontile/sim"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moontile/kernel",
+  "moonbitstack/moonvec",
 }
 
 // Values
@@ -27,6 +28,7 @@ pub struct SimBackend {
   config : SimConfig
 }
 pub fn SimBackend::execute(Self, @kernel.KernelSpec, Array[Array[Double]]) -> Array[Array[Double]] raise
+pub fn SimBackend::execute_nd(Self, @kernel.KernelSpec, Array[@moonvec.NDArray]) -> Array[@moonvec.NDArray] raise
 pub fn SimBackend::name(Self) -> String
 pub fn SimBackend::new(config? : SimConfig) -> Self
 pub fn SimBackend::run_traced(Self, @kernel.KernelSpec, Array[Array[Double]]) -> (Array[Array[Double]], SimTrace) raise @kernel.Refused

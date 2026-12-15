@@ -3,6 +3,7 @@ import {
   "moonbitstack/moondask/omp",
   "moonbitstack/moontile/kernel",
   "moonbitstack/moonvar/slice",
+  "moonbitstack/moonvec",
 }
 
 import {

@@ -2,4 +2,5 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/math",
   "moonbitstack/moontile/kernel",
+  "moonbitstack/moonvec",
 }

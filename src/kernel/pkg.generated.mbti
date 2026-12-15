@@ -3,6 +3,8 @@ package "moonbitstack/moontile/kernel"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonast/gen",
+  "moonbitstack/moonast/quote",
   "moonbitstack/moontile/layout",
 }
 
@@ -15,9 +17,21 @@ pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bo
 
 pub fn gemm_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool, stages? : Int32, swizzle? : @layout.Swizzle?) -> KernelSpec
 
+pub fn generate_kernel_specs(String, String) -> String raise
+
+pub fn pack_fp4_tile(ArrayView[Double]) -> Bytes
+
 pub fn parse_tile_attr(String) -> TileAttr raise Refused
 
+pub fn parse_tile_decls(String, String) -> Array[(String, TileAttr)] raise
+
+pub fn quantize_scalar(Double, TileDType) -> Double
+
+pub fn quantize_tile(ArrayView[Double], TileDType) -> Array[Double]
+
 pub fn rmsnorm_spec(String, rows~ : Int32, cols~ : Int32, eps? : Double, staged? : Bool) -> KernelSpec
+
+pub fn unpack_fp4_tile(BytesView, Int32) -> Array[Double]
 
 // Errors
 pub(all) suberror Refused {
@@ -83,6 +97,22 @@ pub(all) struct TileAttr {
   block : Array[Int32]
   stages : Int32
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TileDType {
+  F64
+  F32
+  F16
+  Bf16
+  F8E4M3
+  F8E5M2
+  Fp4E2M1
+}
+pub fn TileDType::bits(Self) -> Int32
+
+pub struct TileKernelGenerator {
+}
+pub impl @gen.Generator for TileKernelGenerator
 
 #derive(Eq, @debug.Debug)
 pub(all) enum TileOp {
