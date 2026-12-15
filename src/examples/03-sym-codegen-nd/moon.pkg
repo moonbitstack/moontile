@@ -1,0 +1,9 @@
+import {
+  "moonbitstack/moontile/layout",
+  "moonbitstack/moontile/kernel",
+  "moonbitstack/moontile/sim",
+  "moonbitstack/moontile/cpu",
+  "moonbitstack/moonvec",
+}
+
+pkgtype(kind: "executable")

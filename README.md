@@ -36,6 +36,26 @@ test "sim and cpu agree on staged GEMM" {
 }
 ```
 
+```mbt
+test "sym simplify, fp4, codegen, and execute_nd" {
+  let sym = @moontile.SymDim::Mul(@moontile.SymDim::Param("M"), @moontile.SymDim::Const(1)).simplify()
+  assert_eq(sym, @moontile.SymDim::Param("M"))
+  let packed = @kernel.pack_fp4_tile([0.5, 1.5])
+  assert_eq(@kernel.unpack_fp4_tile(packed[:], 2).length(), 2)
+  let code = @kernel.generate_kernel_specs(
+    "kernel.mbt",
+    "#tile.kernel(tier=\"staged\", block=\"[16, 16]\")\npub fn gemm() -> Unit {}\n",
+  )
+  assert_true(code.contains("gemm_tile_attr"))
+  let spec = @moontile.gemm_spec("gemm", m=2, n=2, k=2)
+  let a = @moonvec.from_doubles([1.0, 2.0, 3.0, 4.0], [2, 2])
+  let b = @moonvec.from_doubles([5.0, 6.0, 7.0, 8.0], [2, 2])
+  let sim = @moontile.SimBackend::new().execute_nd(spec, [a, b])
+  let cpu = @moontile.CpuBackend::new(threads=2).execute_nd(spec, [a, b])
+  assert_eq(sim[0].to_doubles(), cpu[0].to_doubles())
+}
+```
+
 ## Conformance
 
 - Formal layout bijectivity (`verify_bijective`) and shared-memory bank conflict checks (`verify_bank_conflict_free`) run via `moonsmt` `QF_LIA`.

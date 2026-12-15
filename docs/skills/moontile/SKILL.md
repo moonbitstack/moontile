@@ -25,3 +25,26 @@ test "layout, arrange, and sim" {
 - Always verify custom layouts with `@moontile.verify_bijective` and `@moontile.verify_bank_conflict_free` before staging into shared memory.
 - Run `SimBackend::run_traced` first to catch `OutOfBounds`, `RaceDetected`, or `BarrierDeadlock` hazards before dispatching on `CpuBackend` or `WgpuBackend`.
 - Use `@moontile.emit_wgsl` / `@moontile.emit_spirv` for typed `@moonnaga` shader generation instead of manual WGSL string concatenation.
+- Use `SymDim::simplify`, `@kernel.TileDType::Fp4E2M1` (`pack_fp4`/`unpack_fp4`), `@kernel.generate_kernel_specs` (`TileKernelGenerator`), and `execute_nd` with `@moonvec.NDArray` (`src/examples/03-sym-codegen-nd`):
+
+```mbt
+test "sym simplify, fp4, codegen, and execute_nd" {
+  assert_eq(
+    @moontile.SymDim::Add(@moontile.SymDim::Param("K"), @moontile.SymDim::Const(0)).simplify(),
+    @moontile.SymDim::Param("K"),
+  )
+  assert_eq(@kernel.TileDType::Fp4E2M1.bits(), 4)
+  let code = @kernel.generate_kernel_specs(
+    "kernel.mbt",
+    "#tile.kernel(tier=\"auto\")\npub fn op() -> Unit {}\n",
+  )
+  assert_true(code.contains("op_tile_attr"))
+  let spec = @moontile.gemm_spec("gemm", m=2, n=2, k=2)
+  let a = @moonvec.from_doubles([1.0, 2.0, 3.0, 4.0], [2, 2])
+  let b = @moonvec.from_doubles([5.0, 6.0, 7.0, 8.0], [2, 2])
+  assert_eq(
+    @moontile.SimBackend::new().execute_nd(spec, [a, b])[0].to_doubles(),
+    [19.0, 22.0, 43.0, 50.0],
+  )
+}
+```
