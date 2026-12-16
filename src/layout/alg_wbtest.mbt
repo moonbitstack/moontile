@@ -16,7 +16,7 @@ test "cute algebra: compose, complement, divide, product, inv, swizzle, Cube" {
   let linv = left_inv(a)
   assert_eq(linv.length(), 32)
   let sw = Swizzle::new(2, 0, 2)
-  let cube = Cube::new(a, swizzle=Some(sw))
+  let cube = Cube::new(a, swizzle=sw)
   assert_eq(cube.offset([0, 0]), 0)
 }
 

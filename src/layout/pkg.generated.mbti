@@ -51,7 +51,7 @@ pub(all) struct Cube {
   layout : Layout
   swizzle : Swizzle?
 }
-pub fn Cube::new(Layout, swizzle? : Swizzle?) -> Self
+pub fn Cube::new(Layout, swizzle? : Swizzle) -> Self
 pub fn Cube::offset(Self, Array[Int32]) -> Int32 raise Refused
 
 pub(all) enum Layout {

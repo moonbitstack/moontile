@@ -163,7 +163,7 @@ pub fn gemm_spec(
   block_n~ : Int32 = 16,
   staged~ : Bool = false,
   stages~ : Int32 = 2,
-  swizzle~ : @layout.Swizzle? = None,
+  swizzle? : @layout.Swizzle,
 ) -> KernelSpec {
   let bm = if block_m <= 0 { 16 } else { block_m }
   let bn = if block_n <= 0 { 16 } else { block_n }

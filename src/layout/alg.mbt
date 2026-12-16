@@ -190,7 +190,7 @@ pub(all) struct Cube {
 }
 
 ///|
-pub fn Cube::new(layout : Layout, swizzle~ : Swizzle? = None) -> Cube {
+pub fn Cube::new(layout : Layout, swizzle? : Swizzle) -> Cube {
   { layout, swizzle, }
 }
 

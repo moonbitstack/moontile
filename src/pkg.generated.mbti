@@ -33,7 +33,7 @@ pub fn emit_wgsl(@kernel.KernelSpec) -> String raise @kernel.Refused
 
 pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool) -> @kernel.KernelSpec
 
-pub fn gemm_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool, stages? : Int32, swizzle? : @layout.Swizzle?) -> @kernel.KernelSpec
+pub fn gemm_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool, stages? : Int32, swizzle? : @layout.Swizzle) -> @kernel.KernelSpec
 
 pub fn left_inv(@layout.Layout) -> Array[Int32]
 
