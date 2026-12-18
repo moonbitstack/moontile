@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — moontile</title>
+<meta name="description" content="Interactive moontile studio: shape the base tensor and tile blocks, resolve coordinates through the compiled MoonBit library, and read the lowered WGSL.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='none' stroke='%23101214' stroke-width='3.4' stroke-linecap='round' d='M14 12h12c4.6 0 8 3.4 8 8s-3.4 8-8 8H14c-4.6 0-8-3.4-8-8s3.4-8 8-8z'/%3E%3Cpath fill='none' stroke='%23101214' stroke-width='3.4' stroke-linecap='round' d='M20 6c4.5 0 8 3.5 8 8v12c0 4.5-3.5 8-8 8s-8-3.5-8-8V14c0-4.5 3.5-8 8-8z'/%3E%3Ccircle cx='30.5' cy='9.5' r='2.6' fill='%23cf9327'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Pixelify+Sans:wght@400..700&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/site.js" defer></script>
+<script type="module" src="assets/studio.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="./index.html" aria-label="moontile overview">
+      <img src="assets/logo.svg" alt="" width="30" height="30">
+      <span class="brand-word">moontile</span>
+      <span class="brand-tag" data-zh="瓦片布局编译器">tile layout compiler</span>
+    </a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="./index.html" data-zh="概览">Overview</a>
+      <a href="./guide.html" data-zh="指南">Guide</a>
+      <a href="./api.html" data-zh="参考">Reference</a>
+      <a href="./lab.html" aria-current="page" data-zh="工坊">Studio</a>
+    </nav>
+    <div class="tools">
+      <div class="langtoggle" role="group" aria-label="Language">
+        <button type="button" data-lang-set="en">EN</button>
+        <button type="button" data-lang-set="zh">中</button>
+      </div>
+      <div class="menu">
+        <button class="toolbtn" id="theme-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/></svg>
+          <span class="toolbtn__label" data-zh="跟随系统">Follow system</span>
+        </button>
+        <div class="popover" id="theme-panel" hidden>
+          <div class="popover__head"><span data-zh="纸面">Paper</span><small data-zh="主题与定时">Theme &amp; schedule</small></div>
+          <div class="theme-grid" role="radiogroup" aria-label="Theme">
+            <button class="opt" type="button" role="radio" aria-checked="true" data-theme-opt="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1"/><path d="M7 16.5h6M10 13.5v3"/></svg><span><span data-zh="跟随系统">Follow system</span><small data-zh="匹配系统明暗">Match OS preference</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="light"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/></svg><span><span data-zh="日间纸本">Light paper</span><small data-zh="微冷中性纸面">Cool-neutral stock</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="dark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M16.2 12.2A7.2 7.2 0 0 1 7.8 3.8a7.4 7.4 0 1 0 8.4 8.4z"/></svg><span><span data-zh="夜间纸本">Dark paper</span><small data-zh="石墨纸面">Graphite stock</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="scheduled"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 5.5V10l3 2"/></svg><span><span data-zh="定时">Scheduled</span><small data-zh="07:00–19:00 日间">07:00–19:00 light</small></span></button>
+          </div>
+          <div class="tzblock">
+            <label for="tz-input"><span data-zh="时区">Time zone</span><span data-zh="用于定时主题">for scheduled theme</span></label>
+            <div class="tzcombo"><input id="tz-input" type="text" autocomplete="off" spellcheck="false" aria-label="IANA time zone" aria-controls="tz-list"></div>
+            <ul class="tzlist" id="tz-list" role="listbox" aria-label="IANA time zones"></ul>
+          </div>
+        </div>
+      </div>
+      <a class="repo-link" href="https://github.com/moonbitstack/moontile" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.1-.9-1.1-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4a3.1 3.1 0 0 1 .8-2.1c-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.6 7.6 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.6v2.3c0 .2.1.5.5.4A8 8 0 0 0 8 .2z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="pagehead pagehead--compact">
+    <div class="wrap">
+      <div class="kicker"><i></i><span data-zh="实时工坊 · 由编译后的 MoonBit 引擎驱动">Live studio · powered by the compiled MoonBit engine</span></div>
+      <h1 class="display" data-zh="织一张<em>实时</em>布面。">Weave a <span class="thin">live</span> plate<span class="sq"></span></h1>
+      <p class="standfirst" data-zh="调节基础形状、瓦片分块与排布模式：每个格子的偏移、越界标志、打孔卡和生成的 WGSL 都来自 src/examples/browser 编出的 moontile.js，页面脚本不做任何布局运算。">Adjust the base shape, the tile block and the arrangement mode: every cell offset, bounds flag, punch card and the lowered WGSL comes from <code>moontile.js</code>, compiled from <code>src/examples/browser</code>. The page script performs no layout arithmetic of its own.</p>
+    </div>
+  </section>
+
+  <div class="wrap lab-shell" id="lab-studio">
+    <div class="lab-grid">
+      <aside class="lab-panel" aria-label="Studio controls">
+        <div class="lab-panel__head"><span data-zh="参数">Controls</span><b>D—09</b></div>
+        <div class="controls">
+          <div class="pair">
+            <div class="control">
+              <label for="ctl-rows" data-zh="基础行数">Base rows</label>
+              <select id="ctl-rows" aria-label="Base rows">
+                <option value="2">2</option>
+                <option value="4" selected>4</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+              </select>
+            </div>
+            <div class="control">
+              <label for="ctl-cols" data-zh="基础列数">Base cols</label>
+              <select id="ctl-cols" aria-label="Base cols">
+                <option value="4">4</option>
+                <option value="8" selected>8</option>
+                <option value="12">12</option>
+                <option value="16">16</option>
+              </select>
+            </div>
+          </div>
+          <div class="pair">
+            <div class="control">
+              <label for="ctl-tr" data-zh="分块行">Tile rows</label>
+              <select id="ctl-tr" aria-label="Tile rows">
+                <option value="1">1 ×</option>
+                <option value="2" selected>2 ×</option>
+                <option value="4">4 ×</option>
+              </select>
+            </div>
+            <div class="control">
+              <label for="ctl-tc" data-zh="分块列">Tile cols</label>
+              <select id="ctl-tc" aria-label="Tile cols">
+                <option value="1">1 ×</option>
+                <option value="2">2 ×</option>
+                <option value="4" selected>4 ×</option>
+                <option value="8">8 ×</option>
+              </select>
+            </div>
+          </div>
+          <div class="control">
+            <div class="lab"><span data-zh="排布模式">Arrangement</span><b id="ctl-mode-label">tile</b></div>
+            <div class="seg" id="ctl-mode" role="group" aria-label="Arrangement mode">
+              <button type="button" data-mode="tile" aria-pressed="true">Tile</button>
+              <button type="button" data-mode="slide" aria-pressed="false">Slide</button>
+              <button type="button" data-mode="pad" aria-pressed="false">Pad</button>
+              <button type="button" data-mode="swizzle" aria-pressed="false">Swizzle</button>
+            </div>
+          </div>
+          <div class="control">
+            <div class="lab"><span data-zh="内核阶">Kernel tier</span><b id="ctl-tier-label">Staged</b></div>
+            <div class="seg" id="ctl-tier" role="group" aria-label="Kernel tier">
+              <button type="button" data-staged="false" aria-pressed="false">Auto</button>
+              <button type="button" data-staged="true" aria-pressed="true">Staged</button>
+            </div>
+          </div>
+          <button class="lab-reset" type="button" id="lab-reset" data-zh="重置版样">Reset plate</button>
+        </div>
+      </aside>
+
+      <section class="lab-panel" aria-label="Woven plate">
+        <div class="lab-panel__head"><span data-zh="织造版样">Plate</span><b id="lab-cells">32 cells · 4 × 8</b></div>
+        <div class="plate-body">
+          <div class="artifact" style="border:0;padding:0;background:transparent">
+            <div class="art-head">
+              <span class="t">Drawdown <b>D—09</b> · interactive</span>
+              <span class="warp mono" style="font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)" data-zh="悬停读取坐标">hover to resolve</span>
+            </div>
+            <div class="punch" id="lab-punch" aria-hidden="true"></div>
+            <div class="punch-cap"><span>Jacquard card · first valid row</span><span>LSB → MSB · punched = 1</span></div>
+            <div class="weave" id="lab-grid" role="img" aria-label="Interactive woven tile grid"></div>
+            <div class="art-foot">
+              <div class="read" aria-live="polite"><span class="txt" id="lab-readout">resolve([1, 0, 1, 3]) = (23, true)</span><span class="cur" aria-hidden="true"></span></div>
+              <span class="warp" id="lab-meta">twin twill · tile colors</span>
+            </div>
+          </div>
+          <div class="lab-error" id="lab-error" hidden></div>
+        </div>
+        <div class="lab-status">
+          <div><span class="k" data-zh="逻辑形状">Logical shape</span><span class="v" id="lab-shape">4,8 → 2,2,2,4</span></div>
+          <div><span class="k" data-zh="分块">Block</span><span class="v" id="lab-tile">2 × 4</span></div>
+          <div><span class="k" data-zh="步长">Stride</span><span class="v" id="lab-stride">row 16 / col 4</span></div>
+        </div>
+      </section>
+
+      <section class="lab-panel wgsl-wrap" aria-label="Lowered WGSL">
+        <div class="lab-panel__head">
+          <span data-zh="下降后的 WGSL">Lowered WGSL</span>
+          <button class="copybtn" type="button" data-copy-target="#lab-wgsl" data-zh="复制">Copy</button>
+        </div>
+        <pre id="lab-wgsl" tabindex="0" aria-label="Generated WGSL kernel"></pre>
+        <div class="wgsl-meta"><span id="lab-wgsl-meta">15 lines</span><span id="lab-spec-tier">Staged(stages=2)</span></div>
+        <div class="lab-status" style="border-top:1px solid var(--line)">
+          <div><span class="k">workgroup</span><span class="v" id="lab-spec-wg">2 × 4 × 1</span></div>
+          <div><span class="k">op</span><span class="v" id="lab-spec-op">Gemm(m=4, n=8, k=4)</span></div>
+          <div><span class="k">bank check</span><span class="v" id="lab-bank">bank-check: true (4 banks / 4 lanes)</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="lab-below">
+      <div class="lab-note">
+        <b data-zh="真实内核驱动">Real engine, not a mock</b>
+        <p data-zh="版样由 MoonBit 包 src/examples/browser 编译为 docs/engine/moontile.js，调用 @arrange.Arrange 与 @layout.Swizzle 计算每个格子。">The plate runs the MoonBit package <code>src/examples/browser</code> compiled to <code>docs/engine/moontile.js</code>; cells are computed by <code>@arrange.Arrange</code> and <code>@layout.Swizzle</code>.</p>
+      </div>
+      <div class="lab-note">
+        <b data-zh="四种排布">Four arrangements</b>
+        <p data-zh="Tile 把基础形状分裂成 (outer, inner)；Slide 零拷贝滑窗；Pad 生成带 Mask 的虚拟边缘；Swizzle 对地址做异或。">Tile splits the base into <code>(outer, inner)</code>; Slide lifts zero-copy windows; Pad adds a masked virtual halo; Swizzle XORs the address.</p>
+      </div>
+      <div class="lab-note">
+        <b data-zh="同一份 spec">One spec, lowered</b>
+        <p data-zh="右侧 WGSL 由 @kernel.gemm_spec 构造并通过 @moontile.emit_wgsl 经 naga 校验后输出，随形状与分块实时变化。">The WGSL panel is built by <code>@kernel.gemm_spec</code> and lowered through <code>@moontile.emit_wgsl</code> (validated by naga), changing with shape and block.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <div class="foot-row">
+      <span class="foot-brand"><img src="assets/logo.svg" alt="" width="22" height="22"><span>moontile</span></span>
+      <span data-zh="工坊 · 浏览器实编演示">Studio · live browser build</span>
+      <span><a href="https://github.com/moonbitstack/moontile" target="_blank" rel="noopener">github.com/moonbitstack/moontile ↗</a></span>
+    </div>
+    <div class="skin-note" data-zh="稀有版本会在首次访问时随机出现：微暖纸 5% · 黑白织纹 7% · 像素 5% · 新造型 5%，同一会话保持不变。">Rare editions roll once per session: warm stock 5% · grayscale weave 7% · pixel 5% · neoplastic 5%.</div>
+    <div class="foot-base">
+      <span>moontile <!--gen:version-->0.1.1<!--/gen--> · <!--gen:packages00-->08<!--/gen--> packages · Apache-2.0</span>
+      <span><a href="./index.html" data-zh="概览">Overview</a> · <a href="./guide.html" data-zh="指南">Guide</a> · <a href="./api.html" data-zh="参考">Reference</a> · <a href="./lab.html" data-zh="工坊">Studio</a> · <a href="https://mooncakes.io/docs/moonbitstack/moontile" target="_blank" rel="noopener">mooncakes.io ↗</a></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

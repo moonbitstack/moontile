@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moontile — tile layout algebra &amp; kernel compiler</title>
+<meta name="description" content="moontile is a hierarchical tile layout algebra, a declarative spatial arrangement layer, and a three-tier progressive kernel compiler for MoonBit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23101214' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath fill='none' stroke='%23101214' stroke-width='3.4' stroke-linecap='round' d='M14 12h12c4.6 0 8 3.4 8 8s-3.4 8-8 8H14c-4.6 0-8-3.4-8-8s3.4-8 8-8z'/%3E%3Cpath fill='none' stroke='%23101214' stroke-width='3.4' stroke-linecap='round' d='M20 6c4.5 0 8 3.5 8 8v12c0 4.5-3.5 8-8 8s-8-3.5-8-8V14c0-4.5 3.5-8 8-8z'/%3E%3Ccircle cx='30.5' cy='9.5' r='2.6' fill='%23cf9327'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Pixelify+Sans:wght@400..700&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/site.js" defer></script>
+<script type="module" src="assets/studio.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="./index.html" aria-label="moontile overview">
+      <img src="assets/logo.svg" alt="" width="30" height="30">
+      <span class="brand-word">moontile</span>
+      <span class="brand-tag" data-zh="瓦片布局编译器">tile layout compiler</span>
+    </a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="./index.html" aria-current="page" data-zh="概览">Overview</a>
+      <a href="./guide.html" data-zh="指南">Guide</a>
+      <a href="./api.html" data-zh="参考">Reference</a>
+      <a href="./lab.html" data-zh="工坊">Studio</a>
+    </nav>
+    <div class="tools">
+      <div class="langtoggle" role="group" aria-label="Language">
+        <button type="button" data-lang-set="en">EN</button>
+        <button type="button" data-lang-set="zh">中</button>
+      </div>
+      <div class="menu">
+        <button class="toolbtn" id="theme-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/></svg>
+          <span class="toolbtn__label" data-zh="跟随系统">Follow system</span>
+        </button>
+        <div class="popover" id="theme-panel" hidden>
+          <div class="popover__head"><span data-zh="纸面">Paper</span><small data-zh="主题与定时">Theme &amp; schedule</small></div>
+          <div class="theme-grid" role="radiogroup" aria-label="Theme">
+            <button class="opt" type="button" role="radio" aria-checked="true" data-theme-opt="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1"/><path d="M7 16.5h6M10 13.5v3"/></svg><span><span data-zh="跟随系统">Follow system</span><small data-zh="匹配系统明暗">Match OS preference</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="light"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/></svg><span><span data-zh="日间纸本">Light paper</span><small data-zh="微冷中性纸面">Cool-neutral stock</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="dark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M16.2 12.2A7.2 7.2 0 0 1 7.8 3.8a7.4 7.4 0 1 0 8.4 8.4z"/></svg><span><span data-zh="夜间纸本">Dark paper</span><small data-zh="石墨纸面">Graphite stock</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="scheduled"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 5.5V10l3 2"/></svg><span><span data-zh="定时">Scheduled</span><small data-zh="07:00–19:00 日间">07:00–19:00 light</small></span></button>
+          </div>
+          <div class="tzblock">
+            <label for="tz-input"><span data-zh="时区">Time zone</span><span data-zh="用于定时主题">for scheduled theme</span></label>
+            <div class="tzcombo"><input id="tz-input" type="text" autocomplete="off" spellcheck="false" aria-label="IANA time zone" aria-controls="tz-list"></div>
+            <ul class="tzlist" id="tz-list" role="listbox" aria-label="IANA time zones"></ul>
+          </div>
+        </div>
+      </div>
+      <a class="repo-link" href="https://github.com/moonbitstack/moontile" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.1-.9-1.1-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4a3.1 3.1 0 0 1 .8-2.1c-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.6 7.6 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.6v2.3c0 .2.1.5.5.4A8 8 0 0 0 8 .2z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <div class="hero__copy">
+      <div class="kicker"><i></i><span data-zh="瓦片布局代数与内核编译器">Tile layout algebra &amp; kernel compiler</span></div>
+      <h1 class="display">
+        <span data-zh="每一块瓦片<br>都是一根线。">Every tile<br><span class="thin">is a</span> <span class="nw">thread<span class="sq"></span></span></span>
+      </h1>
+      <p class="lede" data-zh="<b>moontile</b> 是一套层次化瓦片布局代数、声明式空间排布层与三阶渐进内核编译器。织好一次排布，证明每个地址，然后把同一份 <b>KernelSpec</b> 交给仿真器、CPU 或 GPU 运行。"><b>moontile</b> is a hierarchical tile layout algebra, a declarative spatial arrangement layer, and a three-tier progressive kernel compiler. Weave one arrangement, prove its addresses, then run the same <b>KernelSpec</b> on the simulator, the CPU, or the GPU.</p>
+      <div class="cta">
+        <a class="btn" href="./guide.html" data-zh="阅读指南 →">Read the guide <span aria-hidden="true">→</span></a>
+        <a class="link" href="https://github.com/moonbitstack/moontile" target="_blank" rel="noopener" data-zh="GitHub 源码 ↗">Source on GitHub ↗</a>
+      </div>
+      <div class="stats">
+        <div><b><!--gen:packages00-->08<!--/gen--></b><span data-zh="个包">packages</span></div>
+        <div><b>03</b><span data-zh="个阶">tiers</span></div>
+        <div><b>04</b><span data-zh="个目标">targets</span></div>
+        <div><b>SMT</b><span data-zh="形式证明">proofs</span></div>
+      </div>
+    </div>
+
+    <div id="home-studio">
+      <div class="artifact" aria-label="Interactive woven tile drawdown">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="art-head">
+          <span class="t">Drawdown <b>D—09</b> / base 4 × 8</span>
+          <div class="keys" role="group" aria-label="Arrangement mode">
+            <button type="button" data-mode="tile" aria-pressed="true">Tile</button>
+            <button type="button" data-mode="slide" aria-pressed="false">Slide</button>
+            <button type="button" data-mode="pad" aria-pressed="false">Pad</button>
+            <button type="button" data-mode="swizzle" aria-pressed="false">Swizzle</button>
+          </div>
+        </div>
+        <div class="punch" id="home-punch" aria-hidden="true"></div>
+        <div class="punch-cap"><span>Jacquard card · row 0</span><span>LSB → MSB · punched = 1</span></div>
+        <div class="weave" id="home-grid" role="img" aria-label="Woven tile drawdown"></div>
+        <div class="art-foot">
+          <div class="read" aria-live="polite"><span class="txt" id="home-readout">resolve([1, 0, 1, 3]) = (23, true)</span><span class="cur" aria-hidden="true"></span></div>
+          <span class="warp" id="home-meta">twin twill · tile colors</span>
+        </div>
+        <div class="lab-status" style="margin-top:11px;border-top:1px solid var(--hair)">
+          <div><span class="k" data-zh="逻辑形状">Logical shape</span><span class="v" id="home-shape">4,8 → 2,2,2,4</span></div>
+          <div><span class="k" data-zh="分块">Block</span><span class="v" id="home-tile">2 × 4</span></div>
+          <div><span class="k" data-zh="步长">Stride</span><span class="v" id="home-stride">row 16 / col 4</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band" aria-hidden="true">
+    <div class="wrap band-in">
+      <span>Layout</span><i></i><span>Arrange</span><i></i><span>Kernel</span><i></i><span>Sim</span><i></i><span>CPU</span><i></i><span>WGPU</span><i></i><span>Laws</span>
+    </div>
+  </div>
+
+  <section class="section" id="tiers">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="no">/ 02 — Three tiers</span>
+          <h2 data-zh="一幅经线，<em>三个踏板。</em>">One warp. <em>Three treadles.</em></h2>
+        </div>
+        <p data-zh="每个阶都通过同一份 KernelSpec 下降。从可移植开始，为显式存储提起综框，或把手工内核挂在同一签名之后。">Every tier lowers through the same <span class="mono" style="font-size:13px">KernelSpec</span>. Start portable, lift the harness for explicit storage, or mount hand-set work behind the same signature.</p>
+      </div>
+      <div class="tiers">
+        <article class="tier">
+          <span class="idx">01</span>
+          <h3>Auto</h3>
+          <p data-zh="块级 SPMD 内核，自动完成块映射。平纹组织：所有后端都能直接接手，无需重新穿综。">Block-level SPMD kernels with automatic block mapping. Plain weave: every backend picks it up without re-threading.</p>
+          <div class="spec">Auto(block)<br>block=[16,16] · all targets</div>
+          <div class="mini" aria-hidden="true"><i class="k"></i><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i></i><i class="k"></i></div>
+        </article>
+        <article class="tier">
+          <span class="idx">02</span>
+          <h3>Staged</h3>
+          <p data-zh="Global、Shared、Fragment 三层存储空间，带异步拷贝、bank swizzle 与双缓冲阶段环。">Global, shared, and fragment memory spaces with async copies, bank swizzles, and a double-buffered stage ring.</p>
+          <div class="spec">Staged(block, stages, swizzle)<br>stages=2 · shared_bytes</div>
+          <div class="mini" aria-hidden="true"><i class="k"></i><i class="k"></i><i></i><i></i><i></i><i></i><i class="k"></i><i class="k"></i></div>
+        </article>
+        <article class="tier">
+          <span class="idx">03</span>
+          <h3>Raw</h3>
+          <p data-zh="手写 WGSL 或 SIMD 挂在同一签名后，由自动调优器与生成候选同场计时。">Hand-written WGSL or SIMD mounted behind the same signature, timed against generated candidates by the autotuner.</p>
+          <div class="spec">Raw(wgsl, entry, workgroup)<br>wgsl="…" · entry</div>
+          <div class="mini" aria-hidden="true"><i class="k"></i><i></i><i class="k"></i><i></i><i class="k"></i><i></i><i class="k"></i><i></i></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="modules" style="border-top:0">
+    <div class="wrap modules">
+      <div class="intro">
+        <span class="no">/ 03 — Modules</span>
+        <h2 data-zh="八块版，<em>一匹布。</em>">Eight plates, <em>one bolt.</em></h2>
+        <p data-zh="每个包独立发布，并在根模块统一重导出。按需取用你需要的经线。">Each package is published on its own and re-exported from the root module. Pull only the warp you need.</p>
+        <a class="btn" href="./lab.html" data-zh="打开实时工坊 →">Open the live studio <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="mlist">
+        <a class="mrow" href="./api.html#pkg-layout"><span class="g">01</span><b>layout</b><span data-zh="层次化形状与步长、compose、complement、logical divide、product、Swizzle、Cube、SymDim 以及 SMT 谓词。">Hierarchical shapes and strides, compose, complement, logical divide, product, Swizzle, Cube, SymDim and SMT predicates.</span></a>
+        <a class="mrow" href="./api.html#pkg-arrange"><span class="g">02</span><b>arrange</b><span data-zh="声明式 tile、零拷贝 slide、带边界掩码的 pad、expand、permute 与 zip。">Declarative tile, zero-copy slide, pad with boundary masks, expand, permute and zip over dense base shapes.</span></a>
+        <a class="mrow" href="./api.html#pkg-kernel"><span class="g">03</span><b>kernel</b><span data-zh="KernelSpec、三个阶、TileOp、#tile.kernel 解析、FP4 打包与瓦片内核生成器。">KernelSpec, three tiers, TileOp, #tile.kernel parsing, FP4 packing and the tile kernel generator.</span></a>
+        <a class="mrow" href="./api.html#pkg-sim"><span class="g">04</span><b>sim</b><span data-zh="确定性仿真器：SharedMem 越界、数据竞争与屏障死锁追踪。">Deterministic simulator with SharedMem out-of-bounds, race and barrier-deadlock tracing.</span></a>
+        <a class="mrow" href="./api.html#pkg-cpu"><span class="g">05</span><b>cpu</b><span data-zh="缓存分块并行执行器，跨线程分派瓦片网格，并提供 NDArray 入口。">Cache-tiled parallel executor dispatching the tile grid across threads, with NDArray entry points.</span></a>
+        <a class="mrow" href="./api.html#pkg-wgpu"><span class="g">06</span><b>wgpu</b><span data-zh="类型化 WGSL 与 SPIR-V 生成、实时 GPU 执行与计时驱动自动调优。">Typed WGSL and SPIR-V emission, live GPU execution and timing-driven autotune.</span></a>
+        <a class="mrow" href="./api.html#pkg-laws"><span class="g">07</span><b>laws</b><span data-zh="瓦片跨度、填充尺寸、阶段环槽位与工作组上限的形式化不变量。">Formal invariants for tile spans, padded sizes, stage ring slots and workgroup limits.</span></a>
+        <a class="mrow" href="./api.html#pkg-moontile"><span class="g">00</span><b>moontile</b><span data-zh="根模块重导出：一次导入即可使用整套瓦片工具链。">Root re-exports: one import for the whole tile toolchain.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section codezone" id="guide">
+    <div class="wrap code-grid">
+      <div>
+        <span class="no">/ 04 — Galley proof</span>
+        <h2 data-zh="一次设定。<br>证明它。<br>处处运行。">Set once.<br>Prove it.<br>Run it anywhere.</h2>
+        <p data-zh="resolve 把逻辑坐标映射为线性偏移与越界标志；SMT 谓词证明布局是双射且 swizzle 无 bank 冲突。">Resolve maps a logical coordinate to a linear offset and an in-bounds flag. The SMT predicates prove the layout is a bijection and the swizzle is bank-conflict free.</p>
+        <p data-zh="CPU 运行的同一份 staged spec 生成经过校验的 WGSL 与 SPIR-V；下面的片段在四个目标上都可编译。">The same staged spec the CPU runs emits validated WGSL and SPIR-V. Every snippet compiles against the published module on all four targets.</p>
+        <div class="threadline" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="cta" style="margin:26px 0 0">
+          <a class="btn btn--ghost" href="./lab.html" style="border-color:#465058;color:#e4e9ec" data-zh="在浏览器中试排布 →">Try the studio in your browser <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="galley">
+        <div class="gh"><span>Galley · layout + arrange</span><span>4 targets · zero warnings</span></div>
+<pre class="code" data-lang="mbt">// Thread a 4×8 base into 2×4 blocks, then resolve one coordinate.
+let arr = @moontile.Arrange::from_shape([4, 8]).tile([2, 4])
+let (offset, valid) = arr.resolve([1, 0, 1, 3])
+assert_eq(offset, 23)
+assert_true(valid)
+
+// Ask the SMT solver whether the bank layout is conflict free.
+let cube = @moontile.Cube::new(
+  @moontile.mode(size=32, stride=1),
+  swizzle=@moontile.Swizzle::new(1, 1, 1),
+)
+let clean = @moontile.verify_bank_conflict_free(cube, banks=4, group_size=4)
+assert_true(clean)
+
+// The same staged spec the CPU runs emits validated WGSL.
+let spec = @moontile.gemm_spec("gemm", m=4, n=8, k=4, staged=true)
+let wgsl = @moontile.emit_wgsl(spec)
+assert_true(wgsl.contains("workgroup_size"))</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <div class="foot-row">
+      <span class="foot-brand"><img src="assets/logo.svg" alt="" width="22" height="22"><span>moontile</span></span>
+      <span data-zh="层次化瓦片布局 · 排布 · 内核编译器">Hierarchical tile layout · arrangement · kernel compiler</span>
+      <span><a href="https://github.com/moonbitstack/moontile" target="_blank" rel="noopener">github.com/moonbitstack/moontile ↗</a></span>
+    </div>
+    <div class="skin-note" data-zh="稀有版本会在首次访问时随机出现：微暖纸 5% · 黑白织纹 7% · 像素 5% · 新造型 5%，同一会话保持不变。">Rare editions roll once per session: warm stock 5% · grayscale weave 7% · pixel 5% · neoplastic 5%.</div>
+    <div class="foot-base">
+      <span>moontile <!--gen:version-->0.1.1<!--/gen--> · <!--gen:packages00-->08<!--/gen--> packages · Apache-2.0</span>
+      <span><a href="./index.html" data-zh="概览">Overview</a> · <a href="./guide.html" data-zh="指南">Guide</a> · <a href="./api.html" data-zh="参考">Reference</a> · <a href="./lab.html" data-zh="工坊">Studio</a> · <a href="https://mooncakes.io/docs/moonbitstack/moontile" target="_blank" rel="noopener">mooncakes.io ↗</a></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

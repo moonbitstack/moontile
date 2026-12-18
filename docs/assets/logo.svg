@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="moontile">
+  <defs>
+    <mask id="over-weft">
+      <path d="M0 0h40v40H0z" fill="#fff"/>
+      <path d="M14 12 H26 C30.6 12 34 15.4 34 20 C34 24.6 30.6 28 26 28 H14 C9.4 28 6 24.6 6 20 C6 15.4 9.4 12 14 12 Z" fill="none" stroke="#000" stroke-width="8.4"/>
+    </mask>
+  </defs>
+  <g fill="none" stroke="#101214" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path mask="url(#over-weft)" d="M20 6 C24.5 6 28 9.5 28 14 V26 C28 30.5 24.5 34 20 34 C15.5 34 12 30.5 12 26 V14 C12 9.5 15.5 6 20 6 Z"/>
+    <path d="M14 12 H26 C30.6 12 34 15.4 34 20 C34 24.6 30.6 28 26 28 H14 C9.4 28 6 24.6 6 20 C6 15.4 9.4 12 14 12 Z"/>
+  </g>
+  <circle cx="30.5" cy="9.5" r="2.4" fill="#cf9327"/>
+</svg>

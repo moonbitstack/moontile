@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide — moontile</title>
+<meta name="description" content="A progressive guide to moontile: layout algebra, spatial arrangement, SMT predicates, kernel specs, WGSL emission, simulator, CPU backend, and laws.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='none' stroke='%23101214' stroke-width='3.4' stroke-linecap='round' d='M14 12h12c4.6 0 8 3.4 8 8s-3.4 8-8 8H14c-4.6 0-8-3.4-8-8s3.4-8 8-8z'/%3E%3Cpath fill='none' stroke='%23101214' stroke-width='3.4' stroke-linecap='round' d='M20 6c4.5 0 8 3.5 8 8v12c0 4.5-3.5 8-8 8s-8-3.5-8-8V14c0-4.5 3.5-8 8-8z'/%3E%3Ccircle cx='30.5' cy='9.5' r='2.6' fill='%23cf9327'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Pixelify+Sans:wght@400..700&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="./index.html" aria-label="moontile overview">
+      <img src="assets/logo.svg" alt="" width="30" height="30">
+      <span class="brand-word">moontile</span>
+      <span class="brand-tag" data-zh="瓦片布局编译器">tile layout compiler</span>
+    </a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="./index.html" data-zh="概览">Overview</a>
+      <a href="./guide.html" aria-current="page" data-zh="指南">Guide</a>
+      <a href="./api.html" data-zh="参考">Reference</a>
+      <a href="./lab.html" data-zh="工坊">Studio</a>
+    </nav>
+    <div class="tools">
+      <div class="langtoggle" role="group" aria-label="Language">
+        <button type="button" data-lang-set="en">EN</button>
+        <button type="button" data-lang-set="zh">中</button>
+      </div>
+      <div class="menu">
+        <button class="toolbtn" id="theme-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/></svg>
+          <span class="toolbtn__label" data-zh="跟随系统">Follow system</span>
+        </button>
+        <div class="popover" id="theme-panel" hidden>
+          <div class="popover__head"><span data-zh="纸面">Paper</span><small data-zh="主题与定时">Theme &amp; schedule</small></div>
+          <div class="theme-grid" role="radiogroup" aria-label="Theme">
+            <button class="opt" type="button" role="radio" aria-checked="true" data-theme-opt="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1"/><path d="M7 16.5h6M10 13.5v3"/></svg><span><span data-zh="跟随系统">Follow system</span><small data-zh="匹配系统明暗">Match OS preference</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="light"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/></svg><span><span data-zh="日间纸本">Light paper</span><small data-zh="微冷中性纸面">Cool-neutral stock</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="dark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M16.2 12.2A7.2 7.2 0 0 1 7.8 3.8a7.4 7.4 0 1 0 8.4 8.4z"/></svg><span><span data-zh="夜间纸本">Dark paper</span><small data-zh="石墨纸面">Graphite stock</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="scheduled"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 5.5V10l3 2"/></svg><span><span data-zh="定时">Scheduled</span><small data-zh="07:00–19:00 日间">07:00–19:00 light</small></span></button>
+          </div>
+          <div class="tzblock">
+            <label for="tz-input"><span data-zh="时区">Time zone</span><span data-zh="用于定时主题">for scheduled theme</span></label>
+            <div class="tzcombo"><input id="tz-input" type="text" autocomplete="off" spellcheck="false" aria-label="IANA time zone" aria-controls="tz-list"></div>
+            <ul class="tzlist" id="tz-list" role="listbox" aria-label="IANA time zones"></ul>
+          </div>
+        </div>
+      </div>
+      <a class="repo-link" href="https://github.com/moonbitstack/moontile" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.1-.9-1.1-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4a3.1 3.1 0 0 1 .8-2.1c-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.6 7.6 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.6v2.3c0 .2.1.5.5.4A8 8 0 0 0 8 .2z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="pagehead">
+    <div class="wrap">
+      <div class="kicker"><i></i><span data-zh="递进指南 · 每段代码可编译">Progressive guide · every block compiles</span></div>
+      <h1 class="display" data-zh="从一块瓦片<br><span class='thin'>到一匹布。</span>">From one tile<br><span class="thin">to a whole bolt.</span></h1>
+      <p class="standfirst" data-zh="八步走完整个库：先构造布局并让 SMT 求解器证明它，再排布空间、检查 bank 冲突、生成 WGSL，最后交给仿真器与 CPU 执行。每个片段都针对已发布的模块编译，输出来自真实运行。">Eight steps cover the whole library: build a layout and let the SMT solver prove it, arrange space, check bank conflicts, lower WGSL, then execute on the simulator and the CPU. Every block compiles against the published module, and each output comes from a real run.</p>
+    </div>
+  </section>
+
+  <div class="wrap doc-layout">
+    <aside class="toc" aria-label="Guide contents">
+      <h2 data-zh="目录">Contents</h2>
+      <a href="#step-1">01 · First layout</a>
+      <a href="#step-2">02 · Layout algebra</a>
+      <a href="#step-3">03 · Arrangements</a>
+      <a href="#step-4">04 · Swizzle &amp; SMT</a>
+      <a href="#step-5">05 · Kernel spec &amp; WGSL</a>
+      <a href="#step-6">06 · SymDim, FP4, codegen</a>
+      <a href="#step-7">07 · Sim &amp; CPU</a>
+      <a href="#step-8">08 · Laws &amp; NDArray</a>
+    </aside>
+
+    <div class="prose">
+      <article class="step" id="step-1">
+        <span class="no mono" style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Step 01</span>
+        <h2 data-zh="第一张布局">Your first layout</h2>
+        <p data-zh="添加依赖并导入根模块。compact 把形状 [4, 8] 编译成行优先布局：步长为 [8, 1]，大小 32。verify_bijective 让 QF_LIA 求解器证明坐标到偏移的映射没有别名。">Add the package and import the root module. <code>compact</code> turns the shape <code>[4, 8]</code> into a row-major layout with strides <code>[8, 1]</code> and size 32. <code>verify_bijective</code> asks the QF_LIA solver to prove the coordinate-to-offset map is alias-free.</p>
+        <div class="listing">
+          <div class="listing__head"><span>moonbit · first layout</span><span>4 targets</span></div>
+<pre class="code" data-lang="mbt">test "first layout" {
+  let layout = @moontile.compact([4, 8])
+  assert_eq(layout.shape(), [4, 8])
+  assert_eq(layout.strides(), [8, 1])
+  assert_eq(layout.size(), 32)
+  assert_eq(@moontile.verify_bijective(layout), true)
+  assert_eq(layout.offset([3, 5]), 29)
+  println("size=\{layout.size()} offset(3,5)=\{layout.offset([3, 5])}")
+}</pre>
+          <pre class="output">size=32 offset(3,5)=29</pre>
+        </div>
+        <div class="callout"><b data-zh="安装：">Install:</b> <code>moon add moonbitstack/moontile</code>. <span data-zh="根模块重导出了全部子包接口，也可直接导入 moonbitstack/moontile/layout 等子包。">The root module re-exports every subpackage, or import <code>moonbitstack/moontile/layout</code> and friends directly.</span></div>
+      </article>
+
+      <article class="step" id="step-2">
+        <span class="no mono" style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Step 02</span>
+        <h2 data-zh="布局代数">The layout algebra</h2>
+        <p data-zh="compose 把内层布局嵌入外层，complement 补齐缺失的坐标，zipped_divide 同时得到瓦片与余数，logical_product 把一块瓦片铺成网格。左右逆把线性下标与偏移来回换算。">Compose nests one layout inside another; complement fills the missing coordinates; zipped_divide returns the tile and the remainder together; logical_product tiles a layout over another domain. The left and right inverses convert between linear indices and offsets.</p>
+        <div class="listing">
+          <div class="listing__head"><span>moonbit · algebra</span><span>4 targets</span></div>
+<pre class="code" data-lang="mbt">test "layout algebra" {
+  let a = @moontile.compact([4, 8])
+  let b = @moontile.mode(size=2, stride=1)
+  let comp = @moontile.compose(a, b)
+  let c = @moontile.complement(b, cotarget=8)
+  let (tile, rest) = @moontile.zipped_divide(a, b)
+  let prod = @moontile.logical_product(
+    @moontile.mode(size=4, stride=1),
+    @moontile.mode(size=3, stride=1),
+  )
+  assert_eq(comp.strides(), [8])
+  assert_eq(c.strides(), [2])
+  assert_eq((tile.size(), rest.size()), (2, 16))
+  assert_eq(prod.size(), 12)
+  let linv = @moontile.left_inv(a)
+  assert_eq(linv[31], 31)
+  println(
+    "compose stride=\{comp.strides()[0]} complement stride=\{c.strides()[0]} zip=\{tile.size()}+\{rest.size()} prod=\{prod.size()}",
+  )
+}</pre>
+          <pre class="output">compose stride=8 complement stride=2 zip=2+16 prod=12</pre>
+        </div>
+      </article>
+
+      <article class="step" id="step-3">
+        <span class="no mono" style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Step 03</span>
+        <h2 data-zh="空间排布">Spatial arrangements</h2>
+        <p data-zh="Arrange 在稠密基础形状之上声明式地切分空间。tile 把每个轴拆成 (outer, inner)，slide 提升零拷贝滑窗，pad 生成带掩码的虚拟边缘，permute 交换轴。resolve 始终返回 (线性偏移, 是否有效)。">An <code>Arrange</code> splits a dense base shape declaratively. <code>tile</code> splits each axis into (outer, inner); <code>slide</code> lifts zero-copy windows; <code>pad</code> adds a virtual halo with a mask; <code>permute</code> reorders axes. <code>resolve</code> always returns <code>(linear offset, valid)</code>.</p>
+        <div class="listing">
+          <div class="listing__head"><span>moonbit · arrange</span><span>4 targets</span></div>
+<pre class="code" data-lang="mbt">test "arrangements" {
+  let tiled = @moontile.Arrange::from_shape([4, 8]).tile([2, 4])
+  let (off, ok) = tiled.resolve([1, 0, 1, 3])
+  assert_eq((off, ok), (23, true))
+
+  let padded = @moontile.Arrange::from_shape([2, 2]).pad(
+    before=[1, 1],
+    after=[1, 1],
+    mode=@arrange.PadMode::Mask,
+  )
+  let (pad_off, pad_ok) = padded.resolve([0, 0])
+  assert_eq((pad_off, pad_ok), (0, false))
+
+  let slid = @moontile.Arrange::from_shape([4, 6]).slide(
+    window=[2, 3],
+    stride=[1, 3],
+  )
+  assert_eq(slid.resolve([1, 1, 1, 2]), (17, true))
+  let swapped = @moontile.Arrange::from_shape([3, 4]).permute([1, 0])
+  assert_eq(swapped.resolve([2, 1]), (6, true))
+  assert_true(tiled.to_layout() is Some(_))
+  println(
+    "resolve=(\{off}, \{(ok)}) pad=(\{pad_off}, \{(pad_ok)}) slide_size=\{slid.size()} permute_shape0=\{swapped.shape()[0]}",
+  )
+}</pre>
+          <pre class="output">resolve=(23, true) pad=(0, false) slide_size=36 permute_shape0=4</pre>
+        </div>
+      </article>
+
+      <article class="step" id="step-4">
+        <span class="no mono" style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Step 04</span>
+        <h2 data-zh="Swizzle 与 SMT 校验">Swizzle and SMT checks</h2>
+        <p data-zh="Swizzle(bits, base, shift) 对地址做位异或。把 Swizzle 挂在 Cube 上，verify_bank_conflict_free 即可检查一组连续 lane 是否落在互不相同的 bank。">A <code>Swizzle(bits, base, shift)</code> XORs address bits. Mount it on a <code>Cube</code> and <code>verify_bank_conflict_free</code> checks that a group of consecutive lanes hits distinct banks.</p>
+        <div class="listing">
+          <div class="listing__head"><span>moonbit · swizzle + solver</span><span>4 targets</span></div>
+<pre class="code" data-lang="mbt">test "swizzle and bank conflicts" {
+  let sw = @layout.Swizzle::new(1, 1, 1)
+  assert_eq(sw.apply(23), 21)
+  assert_eq(sw.apply(4), 6)
+  let cube = @layout.Cube::new(@moontile.mode(size=32, stride=1), swizzle=sw)
+  let clean = @moontile.verify_bank_conflict_free(cube, banks=4, group_size=4)
+  assert_true(clean)
+  let bijective = @moontile.verify_bijective(@moontile.compact([4, 8]))
+  assert_true(bijective)
+  println(
+    "swizzle(23)=\{sw.apply(23)} swizzle(4)=\{sw.apply(4)} bank_free=\{(clean)} bijective=\{(bijective)}",
+  )
+}</pre>
+          <pre class="output">swizzle(23)=21 swizzle(4)=6 bank_free=true bijective=true</pre>
+        </div>
+      </article>
+
+      <article class="step" id="step-5">
+        <span class="no mono" style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Step 05</span>
+        <h2 data-zh="内核规格与 WGSL">Kernel specs and WGSL</h2>
+        <p data-zh="gemm_spec 生成 KernelSpec，名字、阶、操作、缓冲区与工作组都由纯数据描述。emit_wgsl 先把它交给类型化构建器，再经 naga 校验后输出 WGSL；同名的 #tile.kernel 属性也能被解析成同样的参数。"><code>gemm_spec</code> builds a <code>KernelSpec</code> as pure data: name, tier, operation, buffers and workgroup. <code>emit_wgsl</code> lowers it through the typed builder and validates it with naga before returning WGSL. The same parameters can be written as a <code>#tile.kernel</code> attribute.</p>
+        <div class="listing">
+          <div class="listing__head"><span>moonbit · kernel</span><span>4 targets</span></div>
+<pre class="code" data-lang="mbt">test "kernel specification and WGSL" {
+  let spec = @moontile.gemm_spec(
+    "gemm",
+    m=4,
+    n=8,
+    k=4,
+    block_m=2,
+    block_n=4,
+    staged=true,
+    stages=2,
+  )
+  let wgsl = @moontile.emit_wgsl(spec)
+  let (wx, wy, wz) = spec.workgroup
+  assert_eq((wx, wy, wz), (2, 4, 1))
+  assert_true(wgsl.contains("workgroup_size(2, 4, 1)"))
+  assert_eq(spec.outputs[0].len, 32)
+  let attr = @kernel.parse_tile_attr(
+    "#tile.kernel(tier=\"staged\", block=[2,4], stages=2)",
+  )
+  assert_eq(attr.block, [2, 4])
+  let lines = wgsl.split("\n").count()
+  println(
+    "workgroup=\{wx}x\{wy}x\{wz} outputs=\{spec.outputs[0].len} wgsl_lines=\{lines} attr_stages=\{attr.stages}",
+  )
+}</pre>
+          <pre class="output">workgroup=2x4x1 outputs=32 wgsl_lines=15 attr_stages=2</pre>
+        </div>
+      </article>
+
+      <article class="step" id="step-6">
+        <span class="no mono" style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Step 06</span>
+        <h2 data-zh="符号维度、FP4 与代码生成">SymDim, FP4 and code generation</h2>
+        <p data-zh="SymDim 表达参数化瓦片尺寸并做代数化简；TileDType 覆盖 F64 到 FP4 (E2M1)；TileKernelGenerator 读取带 #tile.kernel 属性的源码并生成对应的规格声明。"><code>SymDim</code> models parametric tile dims and simplifies them algebraically. <code>TileDType</code> covers F64 down to FP4 (E2M1). <code>TileKernelGenerator</code> reads source annotated with <code>#tile.kernel</code> and emits the matching spec declarations.</p>
+        <div class="listing">
+          <div class="listing__head"><span>moonbit · sym / fp4 / codegen</span><span>4 targets</span></div>
+<pre class="code" data-lang="mbt">test "symbolic dims, fp4, codegen" {
+  let sym = @layout.SymDim::Add(
+    @layout.SymDim::Mul(@layout.SymDim::Param("M"), @layout.SymDim::Const(2)),
+    @layout.SymDim::Const(0),
+  ).simplify()
+  assert_eq(sym, @layout.SymDim::Mul(@layout.SymDim::Param("M"), @layout.SymDim::Const(2)))
+
+  let packed = @kernel.pack_fp4_tile([0.5, 1.5, -2.0, 0.0])
+  let unpacked = @kernel.unpack_fp4_tile(packed[:], 4)
+  assert_eq(unpacked.length(), 4)
+
+  let source = "#tile.kernel(tier=\"staged\", block=\"16,16\", stages=\"2\")\npub fn gemm_tile() -> Unit {\n  ()\n}\n"
+  let parsed = @kernel.parse_tile_decls("gemm.mbt", source)
+  assert_eq(parsed.length(), 1)
+  let code = @kernel.generate_kernel_specs("gemm.mbt", source)
+  assert_true(code.contains("gemm_tile_tile_attr"))
+  println(
+    "fp4_bytes=\{packed.length()} unpacked=\{unpacked.length()} symbols=\{@kernel.TileDType::Fp4E2M1.bits()} codegen_attr=\{(code.contains("gemm_tile_tile_attr"))}",
+  )
+}</pre>
+          <pre class="output">fp4_bytes=2 unpacked=4 symbols=4 codegen_attr=true</pre>
+        </div>
+      </article>
+
+      <article class="step" id="step-7">
+        <span class="no mono" style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Step 07</span>
+        <h2 data-zh="仿真器与 CPU 后端">Simulator and CPU backend</h2>
+        <p data-zh="同一份 KernelSpec 交给 SimBackend、CpuBackend 或 WgpuBackend。仿真器逐工作组执行并统计屏障、共享内存读写与峰值；run_traced 返回完整轨迹。"><code>SimBackend</code>, <code>CpuBackend</code> and <code>WgpuBackend</code> all implement <code>TileBackend</code> for the same <code>KernelSpec</code>. The simulator runs workgroup by workgroup and counts barriers, shared-memory reads and writes, and peak usage; <code>run_traced</code> returns the full trace.</p>
+        <div class="listing">
+          <div class="listing__head"><span>moonbit · backends</span><span>4 targets</span></div>
+<pre class="code" data-lang="mbt">test "sim and cpu agree" {
+  let spec = @moontile.gemm_spec("gemm_2x2", m=2, n=2, k=3, staged=true)
+  let a = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+  let b = [7.0, 8.0, 9.0, 10.0, 11.0, 12.0]
+  let sim = @sim.SimBackend::new()
+  let cpu = @cpu.CpuBackend::new(threads=2)
+  let sim_out = sim.execute(spec, [a, b])[0]
+  let cpu_out = cpu.execute(spec, [a, b])[0]
+  assert_eq(sim_out, cpu_out)
+  let (_, trace) = sim.run_traced(spec, [a, b])
+  assert_eq(trace.workgroups_run, 1)
+  assert_eq(trace.barriers_hit, 2)
+  println(
+    "sim=[\{sim_out[0]}, \{sim_out[3]}] agree=\{(sim_out == cpu_out)} wg=\{trace.workgroups_run} barriers=\{trace.barriers_hit} shared_writes=\{trace.shared_writes}",
+  )
+}</pre>
+          <pre class="output">sim=[58, 154] agree=true wg=1 barriers=2 shared_writes=12</pre>
+        </div>
+        <div class="callout"><b data-zh="实时版样：">Live plate:</b> <span data-zh="工坊页用 WgpuBackend 同款 emit_wgsl 路径实时展示 WGSL；仿真器与 CPU 的结果逐元素一致。">The studio page shows the same <code>emit_wgsl</code> path live; simulator and CPU results agree element by element.</span> <a class="link" href="./lab.html" data-zh="打开工坊 →">Open the studio →</a></div>
+      </article>
+
+      <article class="step" id="step-8">
+        <span class="no mono" style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Step 08</span>
+        <h2 data-zh="形式定律与 NDArray">Laws and NDArray execution</h2>
+        <p data-zh="@laws 中的四个函数带有可证明的契约，由 moon prove src/laws 交给 Z3 检查；execute_nd 让仿真器与 CPU 后端直接接收 @moonvec.NDArray。">The four functions in <code>@laws</code> carry contracts proved by Z3 through <code>moon prove src/laws</code>. <code>execute_nd</code> lets the simulator and CPU backend accept <code>@moonvec.NDArray</code> values directly.</p>
+        <div class="listing">
+          <div class="listing__head"><span>moonbit · laws + NDArray</span><span>4 targets</span></div>
+<pre class="code" data-lang="mbt">test "laws and NDArray execution" {
+  assert_eq(@laws.tile_span_end(8, 16, 32), 24)
+  assert_eq(@laws.padded_size(1, 5, 1), 7)
+  assert_eq(@laws.stage_ring_slot(1, 2), 0)
+  assert_eq(@laws.clamp_workgroup_size(512, 256), 256)
+
+  let a = @moonvec.from_doubles([1.0, 2.0, 3.0, 4.0], [2, 2])
+  let b = @moonvec.from_doubles([5.0, 6.0, 7.0, 8.0], [2, 2])
+  let spec = @moontile.gemm_spec("nd", m=2, n=2, k=2)
+  let sim = @sim.SimBackend::new().execute_nd(spec, [a, b])
+  let cpu = @cpu.CpuBackend::new(threads=2).execute_nd(spec, [a, b])
+  let out = sim[0].to_doubles()
+  assert_eq(out, cpu[0].to_doubles())
+  assert_eq(out[0], 19.0)
+  println(
+    "laws span=\{@laws.tile_span_end(8, 16, 32)} ring=\{@laws.stage_ring_slot(1, 2)} nd=[\{out[0]}, \{out[1]}, \{out[2]}, \{out[3]}]",
+  )
+}</pre>
+          <pre class="output">laws span=24 ring=0 nd=[19, 22, 43, 50]</pre>
+        </div>
+        <p data-zh="接下来可查阅完整 <a class='link' href='./api.html'>API 参考</a>，或在 <a class='link' href='./lab.html'>实时工坊</a> 中调整形状与分块观察 WGSL 变化。">Next, browse the complete <a class="link" href="./api.html">API reference</a>, or move shapes and blocks in the <a class="link" href="./lab.html">live studio</a> and watch the WGSL follow.</p>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <div class="foot-row">
+      <span class="foot-brand"><img src="assets/logo.svg" alt="" width="22" height="22"><span>moontile</span></span>
+      <span data-zh="递进指南 · 八步">Progressive guide · eight steps</span>
+      <span><a href="https://github.com/moonbitstack/moontile" target="_blank" rel="noopener">github.com/moonbitstack/moontile ↗</a></span>
+    </div>
+    <div class="skin-note" data-zh="稀有版本会在首次访问时随机出现：微暖纸 5% · 黑白织纹 7% · 像素 5% · 新造型 5%，同一会话保持不变。">Rare editions roll once per session: warm stock 5% · grayscale weave 7% · pixel 5% · neoplastic 5%.</div>
+    <div class="foot-base">
+      <span>moontile <!--gen:version-->0.1.1<!--/gen--> · <!--gen:packages00-->08<!--/gen--> packages · Apache-2.0</span>
+      <span><a href="./index.html" data-zh="概览">Overview</a> · <a href="./guide.html" data-zh="指南">Guide</a> · <a href="./api.html" data-zh="参考">Reference</a> · <a href="./lab.html" data-zh="工坊">Studio</a> · <a href="https://mooncakes.io/docs/moonbitstack/moontile" target="_blank" rel="noopener">mooncakes.io ↗</a></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
