@@ -97,6 +97,13 @@ jobs:
         if: runner.os == 'Linux'
         run: python3 scripts/check_snippets.py
 
+      - name: site pages are current
+        if: runner.os == 'Linux'
+        run: |
+          python3 scripts/gen_api.py
+          python3 scripts/check_site.py
+          git diff --exit-code -- docs
+
   conformance:
     permissions:
       contents: read
