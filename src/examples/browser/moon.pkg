@@ -1,0 +1,12 @@
+import {
+  "moonbitstack/moontile",
+  "moonbitstack/moontile/arrange",
+  "moonbitstack/moontile/kernel",
+  "moonbitstack/moontile/layout",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")
