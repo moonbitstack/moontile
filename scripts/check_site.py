@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -70,7 +71,36 @@ def check_css():
             problems.append(f"theme.css: single-side colour bar combined with border-radius in `{selector.strip()[:60]}`")
     for egg in ("warm", "gray", "pixel", "neo"):
         check(f'data-egg="{egg}"' in css, f"theme.css: missing rare edition styling for {egg}")
+    pixel_filter = "brightness(0) invert(1) sepia(0.86) saturate(10.3) hue-rotate(10deg) brightness(0.93)"
+    for sel in (".brand img", ".foot-brand img"):
+        check(f':root[data-egg="pixel"] {sel} {{ filter: {pixel_filter}; }}' in css,
+              f"theme.css: {sel} needs the pixel-skin lime tint")
+        check(f':root[data-egg="neo"] {sel} {{ filter: none; }}' in css,
+              f"theme.css: {sel} must stay ink on the neo ivory palette")
+    check(css.find(':root[data-egg="pixel"] .brand img') > css.find(':root[data-theme="dark"] .brand img'),
+          "theme.css: egg logo filters must come after the dark-theme inversion")
+    check(css.find(':root[data-egg="pixel"] .foot-brand img') > css.find(':root[data-theme="dark"] .foot-brand img'),
+          "theme.css: footer egg logo filters must come after the dark-theme inversion")
     check("prefers-reduced-motion: no-preference" in css and "prefers-reduced-motion: reduce" in css, "theme.css: motion preferences must be handled in both directions")
+
+
+LOGO_RECTS = sorted([
+    ("16", "16", "53.5", "8"), ("72", "16", "8", "53.5"),
+    ("26.5", "72", "53.5", "8"), ("16", "26.5", "8", "53.5"),
+    ("32", "8", "8", "10"), ("56", "8", "8", "10"),
+    ("32", "78", "8", "10"), ("56", "78", "8", "10"),
+    ("8", "32", "10", "8"), ("8", "56", "10", "8"),
+    ("78", "32", "10", "8"), ("78", "56", "10", "8"),
+    ("36", "36", "24", "24"),
+])
+
+
+def svg_rects(svg):
+    rects = []
+    for m in re.finditer(r"<rect\b[^>]*>", svg):
+        attrs = dict(re.findall(r'([a-z-]+)\s*=\s*["\']([^"\']+)["\']', m.group(0)))
+        rects.append((attrs.get("x"), attrs.get("y"), attrs.get("width"), attrs.get("height")))
+    return sorted(rects)
 
 
 def check_logo():
@@ -81,9 +111,12 @@ def check_logo():
     svg = read(path)
     check(svg.lstrip().startswith("<?xml") or svg.lstrip().startswith("<svg"), "logo.svg: unexpected root")
     check('xmlns="http://www.w3.org/2000/svg"' in svg, "logo.svg: missing SVG namespace")
-    check("viewBox" in svg, "logo.svg: missing viewBox")
-    check(svg.count("C") >= 4, "logo.svg: expected smooth cubic curves")
-    check(svg.count("-webkit-") == 0, "logo.svg: suspicious placeholder content")
+    check('viewBox="0 0 96 96"' in svg, "logo.svg: expected the 96-unit canvas")
+    check('role="img"' in svg and 'aria-label="moontile"' in svg and "<title>moontile</title>" in svg, "logo.svg: missing accessible name")
+    check(set(re.findall(r'fill="(#[0-9a-fA-F]+)"', svg)) == {"#0e1113"}, "logo.svg: the Loom mark is ink only")
+    check(svg_rects(svg) == LOGO_RECTS, "logo.svg: geometry drifted from the 12-unit loom grid")
+    check('href=' not in svg and "url(" not in svg, "logo.svg: mark must be self-contained")
+    check("-webkit-" not in svg, "logo.svg: suspicious placeholder content")
 
 
 def check_common_page(name):
@@ -100,6 +133,12 @@ def check_common_page(name):
         href = icon.group(1)
         check("xmlns='http://www.w3.org/2000/svg'" in href, f"{name}: favicon data URI must carry single-quoted xmlns")
         check('"' not in href, f"{name}: favicon data URI must use single quotes internally")
+        prefix = "data:image/svg+xml,"
+        check(href.startswith(prefix), f"{name}: favicon must be an inline SVG data URI")
+        if href.startswith(prefix):
+            decoded = unquote(href[len(prefix):])
+            check("fill='#0e1113'" in decoded, f"{name}: favicon must use the ink colour")
+            check(svg_rects(decoded) == LOGO_RECTS, f"{name}: favicon geometry does not match assets/logo.svg")
     check("assets/logo.svg" in text, f"{name}: header logo is not wired to assets/logo.svg")
     check(text.count('href="https://github.com/moonbitstack/moontile"') >= 2, f"{name}: expected GitHub entry links at top and bottom")
     for href in ("index.html", "guide.html", "api.html", "lab.html"):
