@@ -2,7 +2,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="moontile">
   <title>moontile</title>
   <!-- Loom mark on a 12-unit grid: four bars woven over and under at the corners, two thread pins per side, one solid core. -->
-  <g fill="#0e1113">
+  <style>
+    .mt-ink { fill: #0e1113; }
+    @media (prefers-color-scheme: dark) {
+      .mt-ink { fill: #f4f3ef; }
+    }
+  </style>
+  <g class="mt-ink">
     <rect x="16" y="16" width="53.5" height="8"/>
     <rect x="72" y="16" width="8" height="53.5"/>
     <rect x="26.5" y="72" width="53.5" height="8"/>
