@@ -125,6 +125,10 @@ The repository ships runnable examples:
 - `SimBackend`, `CpuBackend`, and a live Vulkan `WgpuBackend` (lavapipe) are cross-checked
   element by element against the same specs.
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering `moon prove src/laws` formal invariants, `moon test` conformance suite.
+
 ## Licence
 
 Apache-2.0
