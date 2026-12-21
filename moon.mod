@@ -1,17 +1,17 @@
 name = "moonbitstack/moontile"
 
-version = "0.1.3"
+version = "0.1.4"
 
 import {
   "moonbitstack/moonast@0.3.3",
-  "moonbitstack/moonsmt@0.1.3",
-  "moonbitstack/moonnum@0.4.2",
+  "moonbitstack/moonsmt@0.1.4",
+  "moonbitstack/moonnum@0.4.3",
   "moonbitstack/moonstl@0.6.1",
   "moonbitstack/moonvar@0.3.5",
-  "moonbitstack/moonvec@0.2.3",
-  "moonbitstack/moondask@0.1.4",
-  "moonbitstack/moonnaga@0.1.2",
-  "moonbitstack/moonwgpu@0.1.6",
+  "moonbitstack/moonvec@0.2.4",
+  "moonbitstack/moondask@0.1.5",
+  "moonbitstack/moonnaga@0.1.3",
+  "moonbitstack/moonwgpu@0.1.7",
   "moonbitstack/moonrand@0.2.3",
 }
 
