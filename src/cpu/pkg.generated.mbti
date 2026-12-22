@@ -15,6 +15,8 @@ pub struct CpuBackend {
   threads : Int32
 }
 pub fn CpuBackend::execute(Self, @kernel.KernelSpec, Array[Array[Double]]) -> Array[Array[Double]] raise
+pub fn CpuBackend::execute_bf16(Self, @kernel.KernelSpec, Array[Array[Double]]) -> Array[Array[Double]] raise
+pub fn CpuBackend::execute_f32(Self, @kernel.KernelSpec, Array[Array[Float]]) -> Array[Array[Float]] raise
 pub fn CpuBackend::execute_nd(Self, @kernel.KernelSpec, Array[@moonvec.NDArray]) -> Array[@moonvec.NDArray] raise
 pub fn CpuBackend::name(Self) -> String
 pub fn CpuBackend::new(threads? : Int32) -> Self

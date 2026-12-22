@@ -13,6 +13,10 @@ pub(all) enum TileDType {
   F8E4M3
   F8E5M2
   Fp4E2M1
+  /// 8-bit signed symmetric integer quantization (`[-127, 127]`).
+  Int8
+  /// 4-bit signed symmetric integer quantization (`[-8, 7]`).
+  Int4
 }
 
 ///|
@@ -22,8 +26,20 @@ pub fn TileDType::bits(self : TileDType) -> Int32 {
     F64 => 64
     F32 => 32
     F16 | Bf16 => 16
-    F8E4M3 | F8E5M2 => 8
-    Fp4E2M1 => 4
+    F8E4M3 | F8E5M2 | Int8 => 8
+    Fp4E2M1 | Int4 => 4
+  }
+}
+
+///|
+fn clamp_round(x : Double, lo : Double, hi : Double) -> Double {
+  let r = x.round()
+  if r < lo {
+    lo
+  } else if r > hi {
+    hi
+  } else {
+    r
   }
 }
 
@@ -38,6 +54,8 @@ pub fn quantize_scalar(x : Double, dtype : TileDType) -> Double {
     F8E4M3 => @fp.F8E4M3::of_f64(x).to_f64()
     F8E5M2 => @fp.F8E5M2::of_f64(x).to_f64()
     Fp4E2M1 => @fp.Fp4E2M1::of_f64(x).to_f64()
+    Int8 => clamp_round(x, -127.0, 127.0)
+    Int4 => clamp_round(x, -8.0, 7.0)
   }
 }
 

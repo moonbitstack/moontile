@@ -7,5 +7,6 @@ import {
 }
 
 import {
+  "moonbitstack/moontile/arrange",
   "moonbitstack/moontile/sim",
 } for "test"

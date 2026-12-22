@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitstack/moontile/kernel",
+  "moonbitstack/moontile/layout",
+  "moonbitstack/moontile/wgpu",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

@@ -87,7 +87,7 @@
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.2"/><path d="M12.5 12.5L17 17"/></svg>
           <input id="api-search" type="search" placeholder="Filter symbols, signatures, descriptions…" data-zh-placeholder="筛选符号、签名或描述…" autocomplete="off" spellcheck="false" aria-label="Filter API entries">
         </label>
-        <span class="api-count" id="api-count">All 162 entries</span>
+        <span class="api-count" id="api-count">All 196 entries</span>
       </div>
       <p class="api-intro" data-zh="接口按包分节：先列函数，再列错误与类型（方法紧随所属类型），最后是 trait、方法与实现。每条声明都带稳定锚点，便于在文章或 issue 中引用。">Entries are grouped by package: standalone functions first, then errors and types with their methods nested under the owning type, followed by traits, methods, and implementations. Every declaration carries a stable anchor for citing from articles or issue threads.</p>
       <div class="api-empty" id="api-empty" data-zh="没有与当前筛选匹配的声明。按 Esc 清空检索。">No declaration matches this filter. Press Esc to clear the search.</div>
@@ -98,7 +98,7 @@
 <p>Root facade re-exporting the layout algebra, arrangement, kernel compiler, simulator, CPU backend, GPU backend, and proved laws.</p>
 </div>
 <div class="api-group">
-<div class="api-group__label">Re-exports &middot; 24 items</div>
+<div class="api-group__label">Re-exports &middot; 25 items</div>
 <div class="reexport-grid">
 <article class="api-item api-item--re-export" id="api-moontile-arrange" data-search="arrange pub using @arrange {type arrange} root-facade re-export of type `arrange` from `moonbitstack/moontile/arrange`.">
 <div class="api-item__sig">
@@ -268,6 +268,14 @@
 </div>
 <p class="api-desc">Root-facade re-export of type <code>TileOp</code> from <code>moonbitstack/moontile/kernel</code>.</p>
 </article>
+<article class="api-item api-item--re-export" id="api-moontile-tunecache" data-search="tunecache pub using @wgpu {type tunecache} root-facade re-export of type `tunecache` from `moonbitstack/moontile/wgpu`.">
+<div class="api-item__sig">
+<span class="api-item__kind">export</span>
+<code>pub using @wgpu {type TuneCache}</code>
+<a class="anchor" href="#api-moontile-tunecache" aria-label="Link to TuneCache">#</a>
+</div>
+<p class="api-desc">Root-facade re-export of type <code>TuneCache</code> from <code>moonbitstack/moontile/wgpu</code>.</p>
+</article>
 <article class="api-item api-item--re-export" id="api-moontile-tuneresult" data-search="tuneresult pub using @wgpu {type tuneresult} root-facade re-export of type `tuneresult` from `moonbitstack/moontile/wgpu`.">
 <div class="api-item__sig">
 <span class="api-item__kind">export</span>
@@ -303,6 +311,14 @@
 </div>
 <p class="api-desc">Times each candidate KernelSpec on a moonwgpu device and returns the fastest TuneResult.</p>
 </article>
+<article class="api-item api-item--function" id="api-moontile-autotune-cached" data-search="autotune_cached pub fn autotune_cached(@moonwgpu.device, array[@kernel.kernelspec], array[array[double]], @wgpu.tunecache, adapter_name? : string, trials? : int32, seed? : uint64) -&gt; @wgpu.tuneresult raise public function in package `moonbitstack/moontile/moontile`.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn autotune_cached(@moonwgpu.Device, Array[@kernel.KernelSpec], Array[Array[Double]], @wgpu.TuneCache, adapter_name? : String, trials? : Int32, seed? : UInt64) -&gt; @wgpu.TuneResult raise</code>
+<a class="anchor" href="#api-moontile-autotune-cached" aria-label="Link to autotune_cached">#</a>
+</div>
+<p class="api-desc">Public function in package <code>moonbitstack/moontile/moontile</code>.</p>
+</article>
 <article class="api-item api-item--function" id="api-moontile-compact" data-search="compact pub fn compact(array[int32]) -&gt; @layout.layout builds a row-major layout for the given shape with contiguous strides.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
@@ -334,6 +350,14 @@
 <a class="anchor" href="#api-moontile-conv2d-spec" aria-label="Link to conv2d_spec">#</a>
 </div>
 <p class="api-desc">Builds a 2D convolution kernel spec over an <code>h × w</code> input with kernel, stride, and pad.</p>
+</article>
+<article class="api-item api-item--function" id="api-moontile-dequantize-weight-blocks" data-search="dequantize_weight_blocks pub fn dequantize_weight_blocks(arrayview[double], arrayview[double], group_size? : int32) -&gt; array[double] public function in package `moonbitstack/moontile/moontile`.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn dequantize_weight_blocks(ArrayView[Double], ArrayView[Double], group_size? : Int32) -&gt; Array[Double]</code>
+<a class="anchor" href="#api-moontile-dequantize-weight-blocks" aria-label="Link to dequantize_weight_blocks">#</a>
+</div>
+<p class="api-desc">Public function in package <code>moonbitstack/moontile/moontile</code>.</p>
 </article>
 <article class="api-item api-item--function" id="api-moontile-elementwise-spec" data-search="elementwise_spec pub fn elementwise_spec(string, @kernel.elemop, int32, block? : int32, staged? : bool) -&gt; @kernel.kernelspec builds an elementwise kernel spec over `len` elements with the given elemop.">
 <div class="api-item__sig">
@@ -367,10 +391,18 @@
 </div>
 <p class="api-desc">Emits validated WGSL text for the kernel spec.</p>
 </article>
-<article class="api-item api-item--function" id="api-moontile-flash-attn-spec" data-search="flash_attn_spec pub fn flash_attn_spec(string, seq_len~ : int32, head_dim~ : int32, staged? : bool) -&gt; @kernel.kernelspec builds a flashattention kernel spec for `seq_len` positions and `head_dim` width.">
+<article class="api-item api-item--function" id="api-moontile-emit-wgsl-subgroups" data-search="emit_wgsl_subgroups pub fn emit_wgsl_subgroups(@kernel.kernelspec, subgroups? : bool) -&gt; string raise @kernel.refused public function in package `moonbitstack/moontile/moontile`.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
-<code>pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool) -&gt; @kernel.KernelSpec</code>
+<code>pub fn emit_wgsl_subgroups(@kernel.KernelSpec, subgroups? : Bool) -&gt; String raise @kernel.Refused</code>
+<a class="anchor" href="#api-moontile-emit-wgsl-subgroups" aria-label="Link to emit_wgsl_subgroups">#</a>
+</div>
+<p class="api-desc">Public function in package <code>moonbitstack/moontile/moontile</code>.</p>
+</article>
+<article class="api-item api-item--function" id="api-moontile-flash-attn-spec" data-search="flash_attn_spec pub fn flash_attn_spec(string, seq_len~ : int32, head_dim~ : int32, staged? : bool, causal? : bool, q_heads? : int32, kv_heads? : int32, window? : int32) -&gt; @kernel.kernelspec builds a flashattention kernel spec for `seq_len` positions and `head_dim` width.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool, causal? : Bool, q_heads? : Int32, kv_heads? : Int32, window? : Int32) -&gt; @kernel.KernelSpec</code>
 <a class="anchor" href="#api-moontile-flash-attn-spec" aria-label="Link to flash_attn_spec">#</a>
 </div>
 <p class="api-desc">Builds a FlashAttention kernel spec for <code>seq_len</code> positions and <code>head_dim</code> width.</p>
@@ -407,6 +439,14 @@
 </div>
 <p class="api-desc">Logical product tiling <code>a</code> across the domain of <code>b</code>.</p>
 </article>
+<article class="api-item api-item--function" id="api-moontile-matmul-quant-spec" data-search="matmul_quant_spec pub fn matmul_quant_spec(string, m~ : int32, n~ : int32, k~ : int32, weight_dtype? : @kernel.tiledtype, group_size? : int32, block_m? : int32, block_n? : int32, staged? : bool) -&gt; @kernel.kernelspec public function in package `moonbitstack/moontile/moontile`.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn matmul_quant_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, weight_dtype? : @kernel.TileDType, group_size? : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool) -&gt; @kernel.KernelSpec</code>
+<a class="anchor" href="#api-moontile-matmul-quant-spec" aria-label="Link to matmul_quant_spec">#</a>
+</div>
+<p class="api-desc">Public function in package <code>moonbitstack/moontile/moontile</code>.</p>
+</article>
 <article class="api-item api-item--function" id="api-moontile-mode" data-search="mode pub fn mode(size~ : int32, stride~ : int32) -&gt; @layout.layout builds a single mode layout with the given size and stride.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
@@ -431,6 +471,30 @@
 </div>
 <p class="api-desc">Concatenates two layouts by summing their sizes and lowering the right strides.</p>
 </article>
+<article class="api-item api-item--function" id="api-moontile-quantize-weight-blocks" data-search="quantize_weight_blocks pub fn quantize_weight_blocks(arrayview[double], @kernel.tiledtype, group_size? : int32) -&gt; (array[double], array[double]) public function in package `moonbitstack/moontile/moontile`.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn quantize_weight_blocks(ArrayView[Double], @kernel.TileDType, group_size? : Int32) -&gt; (Array[Double], Array[Double])</code>
+<a class="anchor" href="#api-moontile-quantize-weight-blocks" aria-label="Link to quantize_weight_blocks">#</a>
+</div>
+<p class="api-desc">Public function in package <code>moonbitstack/moontile/moontile</code>.</p>
+</article>
+<article class="api-item api-item--function" id="api-moontile-reindex-reduce-spec" data-search="reindex_reduce_spec pub fn reindex_reduce_spec(string, @arrange.arrange, rows~ : int32, cols~ : int32, @kernel.elemop, @kernel.reducekind, staged? : bool) -&gt; @kernel.kernelspec raise @kernel.refused public function in package `moonbitstack/moontile/moontile`.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn reindex_reduce_spec(String, @arrange.Arrange, rows~ : Int32, cols~ : Int32, @kernel.ElemOp, @kernel.ReduceKind, staged? : Bool) -&gt; @kernel.KernelSpec raise @kernel.Refused</code>
+<a class="anchor" href="#api-moontile-reindex-reduce-spec" aria-label="Link to reindex_reduce_spec">#</a>
+</div>
+<p class="api-desc">Public function in package <code>moonbitstack/moontile/moontile</code>.</p>
+</article>
+<article class="api-item api-item--function" id="api-moontile-reindex-spec" data-search="reindex_spec pub fn reindex_spec(string, @arrange.arrange, @kernel.elemop, block? : int32, staged? : bool) -&gt; @kernel.kernelspec raise @kernel.refused public function in package `moonbitstack/moontile/moontile`.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn reindex_spec(String, @arrange.Arrange, @kernel.ElemOp, block? : Int32, staged? : Bool) -&gt; @kernel.KernelSpec raise @kernel.Refused</code>
+<a class="anchor" href="#api-moontile-reindex-spec" aria-label="Link to reindex_spec">#</a>
+</div>
+<p class="api-desc">Public function in package <code>moonbitstack/moontile/moontile</code>.</p>
+</article>
 <article class="api-item api-item--function" id="api-moontile-right-inv" data-search="right_inv pub fn right_inv(@layout.layout) -&gt; array[int32] right inverse mapping each offset back to the smallest linear index, or `-1` when absent.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
@@ -446,6 +510,22 @@
 <a class="anchor" href="#api-moontile-rmsnorm-spec" aria-label="Link to rmsnorm_spec">#</a>
 </div>
 <p class="api-desc">Builds a row-wise RMSNorm kernel spec with optional epsilon and staging.</p>
+</article>
+<article class="api-item api-item--function" id="api-moontile-rope-spec" data-search="rope_spec pub fn rope_spec(string, seq_len~ : int32, head_dim~ : int32, theta? : double, staged? : bool) -&gt; @kernel.kernelspec public function in package `moonbitstack/moontile/moontile`.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn rope_spec(String, seq_len~ : Int32, head_dim~ : Int32, theta? : Double, staged? : Bool) -&gt; @kernel.KernelSpec</code>
+<a class="anchor" href="#api-moontile-rope-spec" aria-label="Link to rope_spec">#</a>
+</div>
+<p class="api-desc">Public function in package <code>moonbitstack/moontile/moontile</code>.</p>
+</article>
+<article class="api-item api-item--function" id="api-moontile-softmax-spec" data-search="softmax_spec pub fn softmax_spec(string, rows~ : int32, cols~ : int32, staged? : bool) -&gt; @kernel.kernelspec public function in package `moonbitstack/moontile/moontile`.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn softmax_spec(String, rows~ : Int32, cols~ : Int32, staged? : Bool) -&gt; @kernel.KernelSpec</code>
+<a class="anchor" href="#api-moontile-softmax-spec" aria-label="Link to softmax_spec">#</a>
+</div>
+<p class="api-desc">Public function in package <code>moonbitstack/moontile/moontile</code>.</p>
 </article>
 <article class="api-item api-item--function" id="api-moontile-tiled-divide" data-search="tiled_divide pub fn tiled_divide(@layout.layout, @layout.layout) -&gt; @layout.layout raise @layout.refused tiled divide returning the tile and remainder layouts grouped in a tuple.">
 <div class="api-item__sig">
@@ -989,6 +1069,14 @@
 </div>
 <p class="api-desc">Construct a single-channel 2D convolution kernel specification.</p>
 </article>
+<article class="api-item api-item--function" id="api-kernel-dequantize-weight-blocks" data-search="dequantize_weight_blocks pub fn dequantize_weight_blocks(arrayview[double], arrayview[double], group_size? : int32) -&gt; array[double] reference dequantization expanding block-scaled `(q_weights, scales)` back to dense `double` weights.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn dequantize_weight_blocks(ArrayView[Double], ArrayView[Double], group_size? : Int32) -&gt; Array[Double]</code>
+<a class="anchor" href="#api-kernel-dequantize-weight-blocks" aria-label="Link to dequantize_weight_blocks">#</a>
+</div>
+<p class="api-desc">Reference dequantization expanding block-scaled <code>(q_weights, scales)</code> back to dense <code>Double</code> weights.</p>
+</article>
 <article class="api-item api-item--function" id="api-kernel-elementwise-spec" data-search="elementwise_spec pub fn elementwise_spec(string, elemop, int32, block? : int32, staged? : bool) -&gt; kernelspec construct an elementwise kernel specification.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
@@ -997,13 +1085,13 @@
 </div>
 <p class="api-desc">Construct an elementwise kernel specification.</p>
 </article>
-<article class="api-item api-item--function" id="api-kernel-flash-attn-spec" data-search="flash_attn_spec pub fn flash_attn_spec(string, seq_len~ : int32, head_dim~ : int32, staged? : bool) -&gt; kernelspec construct a flashattention (`softmax(q * k^t / sqrt(d)) * v`) kernel specification.">
+<article class="api-item api-item--function" id="api-kernel-flash-attn-spec" data-search="flash_attn_spec pub fn flash_attn_spec(string, seq_len~ : int32, head_dim~ : int32, staged? : bool, causal? : bool, q_heads? : int32, kv_heads? : int32, window? : int32) -&gt; kernelspec construct a flashattention (`softmax(q * k^t / sqrt(d)) * v`) kernel specification. emits `flashattn` when all extended flags are defaults, otherwise emits `flashattnex` with causal masking, grouped-query heads (`q_heads` / `kv_heads`), and optional sliding-window restriction.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
-<code>pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool) -&gt; KernelSpec</code>
+<code>pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool, causal? : Bool, q_heads? : Int32, kv_heads? : Int32, window? : Int32) -&gt; KernelSpec</code>
 <a class="anchor" href="#api-kernel-flash-attn-spec" aria-label="Link to flash_attn_spec">#</a>
 </div>
-<p class="api-desc">Construct a FlashAttention (<code>softmax(Q * K^T / sqrt(d)) * V</code>) kernel specification.</p>
+<p class="api-desc">Construct a FlashAttention (<code>softmax(Q * K^T / sqrt(d)) * V</code>) kernel specification. Emits <code>FlashAttn</code> when all extended flags are defaults, otherwise emits <code>FlashAttnEx</code> with causal masking, grouped-query heads (<code>q_heads</code> / <code>kv_heads</code>), and optional sliding-window restriction.</p>
 </article>
 <article class="api-item api-item--function" id="api-kernel-gemm-spec" data-search="gemm_spec pub fn gemm_spec(string, m~ : int32, n~ : int32, k~ : int32, block_m? : int32, block_n? : int32, staged? : bool, stages? : int32, swizzle? : @layout.swizzle) -&gt; kernelspec construct a gemm (`c = a * b`) kernel specification.">
 <div class="api-item__sig">
@@ -1021,6 +1109,14 @@
 </div>
 <p class="api-desc">Render MoonBit <code>TileAttr</code> helpers for <code>#tile.kernel(...)</code> annotations in <code>source</code> via <code>moonast/gen</code>.</p>
 </article>
+<article class="api-item api-item--function" id="api-kernel-matmul-quant-spec" data-search="matmul_quant_spec pub fn matmul_quant_spec(string, m~ : int32, n~ : int32, k~ : int32, weight_dtype? : tiledtype, group_size? : int32, block_m? : int32, block_n? : int32, staged? : bool) -&gt; kernelspec construct a dequantization-fused gemm kernel specification (`c = a * dequant(b_q, scales)`).">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn matmul_quant_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, weight_dtype? : TileDType, group_size? : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool) -&gt; KernelSpec</code>
+<a class="anchor" href="#api-kernel-matmul-quant-spec" aria-label="Link to matmul_quant_spec">#</a>
+</div>
+<p class="api-desc">Construct a dequantization-fused GEMM kernel specification (<code>C = A * dequant(B_q, scales)</code>).</p>
+</article>
 <article class="api-item api-item--function" id="api-kernel-pack-fp4-tile" data-search="pack_fp4_tile pub fn pack_fp4_tile(arrayview[double]) -&gt; bytes pack `fp4e2m1` scalars two per byte via `@fp.fp4e2m1::pack_pair`.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
@@ -1028,6 +1124,14 @@
 <a class="anchor" href="#api-kernel-pack-fp4-tile" aria-label="Link to pack_fp4_tile">#</a>
 </div>
 <p class="api-desc">Pack <code>Fp4E2M1</code> scalars two per byte via <code>@fp.Fp4E2M1::pack_pair</code>.</p>
+</article>
+<article class="api-item api-item--function" id="api-kernel-pack-int4-tile" data-search="pack_int4_tile pub fn pack_int4_tile(arrayview[double]) -&gt; bytes pack signed `int4` values (`[-8, 7]`) two per byte in two&#x27;s-complement 4-bit lanes.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn pack_int4_tile(ArrayView[Double]) -&gt; Bytes</code>
+<a class="anchor" href="#api-kernel-pack-int4-tile" aria-label="Link to pack_int4_tile">#</a>
+</div>
+<p class="api-desc">Pack signed <code>Int4</code> values (<code>[-8, 7]</code>) two per byte in two's-complement 4-bit lanes.</p>
 </article>
 <article class="api-item api-item--function" id="api-kernel-parse-tile-attr" data-search="parse_tile_attr pub fn parse_tile_attr(string) -&gt; tileattr raise refused parse a `#tile.kernel(...)` annotation string.">
 <div class="api-item__sig">
@@ -1061,6 +1165,30 @@
 </div>
 <p class="api-desc">Quantize every element of <code>values</code> to <code>dtype</code>.</p>
 </article>
+<article class="api-item api-item--function" id="api-kernel-quantize-weight-blocks" data-search="quantize_weight_blocks pub fn quantize_weight_blocks(arrayview[double], tiledtype, group_size? : int32) -&gt; (array[double], array[double]) quantize `weights` in contiguous groups of `group_size` into `(q_weights, scales)`. supports `int4`, `int8`, `fp4e2m1`, `f8e4m3`, and `f8e5m2` block-scaled formats.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn quantize_weight_blocks(ArrayView[Double], TileDType, group_size? : Int32) -&gt; (Array[Double], Array[Double])</code>
+<a class="anchor" href="#api-kernel-quantize-weight-blocks" aria-label="Link to quantize_weight_blocks">#</a>
+</div>
+<p class="api-desc">Quantize <code>weights</code> in contiguous groups of <code>group_size</code> into <code>(q_weights, scales)</code>. Supports <code>Int4</code>, <code>Int8</code>, <code>Fp4E2M1</code>, <code>F8E4M3</code>, and <code>F8E5M2</code> block-scaled formats.</p>
+</article>
+<article class="api-item api-item--function" id="api-kernel-reindex-reduce-spec" data-search="reindex_reduce_spec pub fn reindex_reduce_spec(string, @arrange.arrange, rows~ : int32, cols~ : int32, elemop, reducekind, staged? : bool) -&gt; kernelspec raise refused construct a fused gather + elementwise + row-wise reduction kernel specification from an `@arrange.arrange` mapping.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn reindex_reduce_spec(String, @arrange.Arrange, rows~ : Int32, cols~ : Int32, ElemOp, ReduceKind, staged? : Bool) -&gt; KernelSpec raise Refused</code>
+<a class="anchor" href="#api-kernel-reindex-reduce-spec" aria-label="Link to reindex_reduce_spec">#</a>
+</div>
+<p class="api-desc">Construct a fused gather + elementwise + row-wise reduction kernel specification from an <code>@arrange.Arrange</code> mapping.</p>
+</article>
+<article class="api-item api-item--function" id="api-kernel-reindex-spec" data-search="reindex_spec pub fn reindex_spec(string, @arrange.arrange, elemop, block? : int32, staged? : bool) -&gt; kernelspec raise refused construct a fused gather + elementwise kernel specification from an `@arrange.arrange` spatial mapping (zero intermediate buffer materialization).">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn reindex_spec(String, @arrange.Arrange, ElemOp, block? : Int32, staged? : Bool) -&gt; KernelSpec raise Refused</code>
+<a class="anchor" href="#api-kernel-reindex-spec" aria-label="Link to reindex_spec">#</a>
+</div>
+<p class="api-desc">Construct a fused gather + elementwise kernel specification from an <code>@arrange.Arrange</code> spatial mapping (zero intermediate buffer materialization).</p>
+</article>
 <article class="api-item api-item--function" id="api-kernel-rmsnorm-spec" data-search="rmsnorm_spec pub fn rmsnorm_spec(string, rows~ : int32, cols~ : int32, eps? : double, staged? : bool) -&gt; kernelspec construct a row-wise rmsnorm kernel specification.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
@@ -1069,6 +1197,22 @@
 </div>
 <p class="api-desc">Construct a row-wise RMSNorm kernel specification.</p>
 </article>
+<article class="api-item api-item--function" id="api-kernel-rope-spec" data-search="rope_spec pub fn rope_spec(string, seq_len~ : int32, head_dim~ : int32, theta? : double, staged? : bool) -&gt; kernelspec construct a rotary position embedding (rope) kernel specification.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn rope_spec(String, seq_len~ : Int32, head_dim~ : Int32, theta? : Double, staged? : Bool) -&gt; KernelSpec</code>
+<a class="anchor" href="#api-kernel-rope-spec" aria-label="Link to rope_spec">#</a>
+</div>
+<p class="api-desc">Construct a rotary position embedding (RoPE) kernel specification.</p>
+</article>
+<article class="api-item api-item--function" id="api-kernel-softmax-spec" data-search="softmax_spec pub fn softmax_spec(string, rows~ : int32, cols~ : int32, staged? : bool) -&gt; kernelspec construct a numerically stable row-wise softmax kernel specification.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn softmax_spec(String, rows~ : Int32, cols~ : Int32, staged? : Bool) -&gt; KernelSpec</code>
+<a class="anchor" href="#api-kernel-softmax-spec" aria-label="Link to softmax_spec">#</a>
+</div>
+<p class="api-desc">Construct a numerically stable row-wise softmax kernel specification.</p>
+</article>
 <article class="api-item api-item--function" id="api-kernel-unpack-fp4-tile" data-search="unpack_fp4_tile pub fn unpack_fp4_tile(bytesview, int32) -&gt; array[double] unpack `count` `fp4e2m1` scalars from packed bytes via `@fp.fp4e2m1::unpack_pair`.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
@@ -1076,6 +1220,14 @@
 <a class="anchor" href="#api-kernel-unpack-fp4-tile" aria-label="Link to unpack_fp4_tile">#</a>
 </div>
 <p class="api-desc">Unpack <code>count</code> <code>Fp4E2M1</code> scalars from packed bytes via <code>@fp.Fp4E2M1::unpack_pair</code>.</p>
+</article>
+<article class="api-item api-item--function" id="api-kernel-unpack-int4-tile" data-search="unpack_int4_tile pub fn unpack_int4_tile(bytesview, int32) -&gt; array[double] unpack `count` signed `int4` values from bytes packed by `pack_int4_tile`.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn unpack_int4_tile(BytesView, Int32) -&gt; Array[Double]</code>
+<a class="anchor" href="#api-kernel-unpack-int4-tile" aria-label="Link to unpack_int4_tile">#</a>
+</div>
+<p class="api-desc">Unpack <code>count</code> signed <code>Int4</code> values from bytes packed by <code>pack_int4_tile</code>.</p>
 </article>
 </div>
 <div class="api-group">
@@ -1217,6 +1369,8 @@
 <li><code>F8E4M3</code> &mdash; 8-bit float with 4 exponent and 3 mantissa bits.</li>
 <li><code>F8E5M2</code> &mdash; 8-bit float with 5 exponent and 2 mantissa bits.</li>
 <li><code>Fp4E2M1</code> &mdash; 4-bit float with 2 exponent and 1 mantissa bit.</li>
+<li><code>Int8</code> &mdash; Variant <code>Int8</code> of <code>TileDType</code>.</li>
+<li><code>Int4</code> &mdash; Variant <code>Int4</code> of <code>TileDType</code>.</li>
 </ul>
 <p class="api-desc"><span class="api-item__kind">derive</span> #derive(Eq, @debug.Debug)</p>
 </article>
@@ -1257,6 +1411,12 @@
 <li><code>RmsNorm(rows~ : Int32, cols~ : Int32, eps~ : Double)</code> &mdash; Row-wise RMS normalization.</li>
 <li><code>Conv2d(h~ : Int32, w~ : Int32, kh~ : Int32, kw~ : Int32, stride~ : Int32, pad~ : Int32)</code> &mdash; 2D convolution with kernel size, stride, and padding.</li>
 <li><code>FlashAttn(seq_len~ : Int32, head_dim~ : Int32)</code> &mdash; Tiled FlashAttention over sequence length and head dimension.</li>
+<li><code>FlashAttnEx(seq_len~ : Int32, head_dim~ : Int32, causal~ : Bool, q_heads~ : Int32, kv_heads~ : Int32, window~ : Int32)</code> &mdash; Variant <code>FlashAttnEx</code> of <code>TileOp</code>.</li>
+<li><code>Rope(seq_len~ : Int32, head_dim~ : Int32, theta~ : Double)</code> &mdash; Variant <code>Rope</code> of <code>TileOp</code>.</li>
+<li><code>Softmax(rows~ : Int32, cols~ : Int32)</code> &mdash; Variant <code>Softmax</code> of <code>TileOp</code>.</li>
+<li><code>MatMulQuant(m~ : Int32, n~ : Int32, k~ : Int32, weight_dtype~ : TileDType, group_size~ : Int32)</code> &mdash; Variant <code>MatMulQuant</code> of <code>TileOp</code>.</li>
+<li><code>Reindex(out_len~ : Int32, index_map~ : Array[Int32], op~ : ElemOp)</code> &mdash; Variant <code>Reindex</code> of <code>TileOp</code>.</li>
+<li><code>ReindexReduce(rows~ : Int32, cols~ : Int32, index_map~ : Array[Int32], op~ : ElemOp, reduce~ : ReduceKind)</code> &mdash; Variant <code>ReindexReduce</code> of <code>TileOp</code>.</li>
 </ul>
 <p class="api-desc"><span class="api-item__kind">derive</span> #derive(Eq, @debug.Debug)</p>
 </article>
@@ -1457,13 +1617,29 @@
 </div>
 <p class="api-desc">Executes a KernelSpec over flat double buffers with cache-tiled parallel loops.</p>
 </article>
-<article class="api-item api-item--method" id="api-cpu-cpubackend-execute-nd" data-search="cpubackend::execute_nd pub fn cpubackend::execute_nd(self, @kernel.kernelspec, array[@moonvec.ndarray]) -&gt; array[@moonvec.ndarray] raise execute `spec` on the cpu backend directly over `moonvec.ndarray` buffers.">
+<article class="api-item api-item--method" id="api-cpu-cpubackend-execute-bf16" data-search="cpubackend::execute_bf16 pub fn cpubackend::execute_bf16(self, @kernel.kernelspec, array[array[double]]) -&gt; array[array[double]] raise execute `spec` with `bf16` quantized rounding across inputs and outputs.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn CpuBackend::execute_bf16(Self, @kernel.KernelSpec, Array[Array[Double]]) -&gt; Array[Array[Double]] raise</code>
+<a class="anchor" href="#api-cpu-cpubackend-execute-bf16" aria-label="Link to CpuBackend::execute_bf16">#</a>
+</div>
+<p class="api-desc">Execute <code>spec</code> with <code>Bf16</code> quantized rounding across inputs and outputs.</p>
+</article>
+<article class="api-item api-item--method" id="api-cpu-cpubackend-execute-f32" data-search="cpubackend::execute_f32 pub fn cpubackend::execute_f32(self, @kernel.kernelspec, array[array[float]]) -&gt; array[array[float]] raise tight 4-wide unrolled `float` micro-kernel execution path avoiding `double` widening inside inner gemm/elementwise loops.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn CpuBackend::execute_f32(Self, @kernel.KernelSpec, Array[Array[Float]]) -&gt; Array[Array[Float]] raise</code>
+<a class="anchor" href="#api-cpu-cpubackend-execute-f32" aria-label="Link to CpuBackend::execute_f32">#</a>
+</div>
+<p class="api-desc">Tight 4-wide unrolled <code>Float</code> micro-kernel execution path avoiding <code>Double</code> widening inside inner GEMM/Elementwise loops.</p>
+</article>
+<article class="api-item api-item--method" id="api-cpu-cpubackend-execute-nd" data-search="cpubackend::execute_nd pub fn cpubackend::execute_nd(self, @kernel.kernelspec, array[@moonvec.ndarray]) -&gt; array[@moonvec.ndarray] raise execute `spec` on the cpu backend directly over `moonvec.ndarray` buffers. preserves `@moonvec.f32` inputs through the dedicated `execute_f32` fast path.">
 <div class="api-item__sig">
 <span class="api-item__kind">method</span>
 <code>pub fn CpuBackend::execute_nd(Self, @kernel.KernelSpec, Array[@moonvec.NDArray]) -&gt; Array[@moonvec.NDArray] raise</code>
 <a class="anchor" href="#api-cpu-cpubackend-execute-nd" aria-label="Link to CpuBackend::execute_nd">#</a>
 </div>
-<p class="api-desc">Execute <code>spec</code> on the CPU backend directly over <code>moonvec.NDArray</code> buffers.</p>
+<p class="api-desc">Execute <code>spec</code> on the CPU backend directly over <code>moonvec.NDArray</code> buffers. Preserves <code>@moonvec.F32</code> inputs through the dedicated <code>execute_f32</code> fast path.</p>
 </article>
 <article class="api-item api-item--method" id="api-cpu-cpubackend-name" data-search="cpubackend::name pub fn cpubackend::name(self) -&gt; string returns the backend name, `cpu`.">
 <div class="api-item__sig">
@@ -1507,6 +1683,14 @@
 </div>
 <p class="api-desc">Benchmark and select the fastest kernel configuration in <code>candidates</code>.</p>
 </article>
+<article class="api-item api-item--function" id="api-wgpu-autotune-cached" data-search="autotune_cached pub fn autotune_cached(@moonwgpu.device, array[@kernel.kernelspec], array[array[double]], tunecache, adapter_name? : string, trials? : int32, seed? : uint64) -&gt; tuneresult raise cached autotuning: returns the stored winner immediately when `(adapter_name, candidates[0].op)` hits `cache`, otherwise benchmarks via `autotune` and records the winning entry in `cache`.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn autotune_cached(@moonwgpu.Device, Array[@kernel.KernelSpec], Array[Array[Double]], TuneCache, adapter_name? : String, trials? : Int32, seed? : UInt64) -&gt; TuneResult raise</code>
+<a class="anchor" href="#api-wgpu-autotune-cached" aria-label="Link to autotune_cached">#</a>
+</div>
+<p class="api-desc">Cached autotuning: returns the stored winner immediately when <code>(adapter_name, candidates[0].op)</code> hits <code>cache</code>, otherwise benchmarks via <code>autotune</code> and records the winning entry in <code>cache</code>.</p>
+</article>
 <article class="api-item api-item--function" id="api-wgpu-emit-naga" data-search="emit_naga pub fn emit_naga(@kernel.kernelspec) -&gt; @moonnaga.module raise @kernel.refused build a validated `@moonnaga.module` for `spec` using typed `@moonnaga/build` ir construction (or wgsl parsing for `raw` kernels).">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
@@ -1531,6 +1715,14 @@
 </div>
 <p class="api-desc">Validate and emit WGSL source for <code>spec</code> via <code>@moonnaga</code>.</p>
 </article>
+<article class="api-item api-item--function" id="api-wgpu-emit-wgsl-subgroups" data-search="emit_wgsl_subgroups pub fn emit_wgsl_subgroups(@kernel.kernelspec, subgroups? : bool) -&gt; string raise @kernel.refused emit wgsl source with optional webgpu `subgroups` intra-warp reduction primitives (`subgroupadd` / `subgroupmax`). when `subgroups` is `false` or `spec.op` is not a reduction op, falls back to the validated `emit_wgsl` path.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn emit_wgsl_subgroups(@kernel.KernelSpec, subgroups? : Bool) -&gt; String raise @kernel.Refused</code>
+<a class="anchor" href="#api-wgpu-emit-wgsl-subgroups" aria-label="Link to emit_wgsl_subgroups">#</a>
+</div>
+<p class="api-desc">Emit WGSL source with optional WebGPU <code>subgroups</code> intra-warp reduction primitives (<code>subgroupAdd</code> / <code>subgroupMax</code>). When <code>subgroups</code> is <code>false</code> or <code>spec.op</code> is not a reduction op, falls back to the validated <code>emit_wgsl</code> path.</p>
+</article>
 </div>
 <div class="api-group">
 <div class="api-group__label">Types &amp; methods</div>
@@ -1547,6 +1739,89 @@
 <li><code>elapsed_ns : Int64</code> &mdash; Elapsed time in nanoseconds.</li>
 <li><code>used_timestamp_query : Bool</code> &mdash; Whether timing came from a GPU timestamp query.</li>
 </ul>
+</article>
+<article class="api-item api-item--struct" id="api-wgpu-tunecache" data-search="tunecache pub struct tunecache { persistent json-serializable cache mapping `(adapter_name, op_signature)` to the winning `candidatetiming` discovered by `autotune`.">
+<div class="api-item__sig">
+<span class="api-item__kind">struct</span>
+<code>pub struct TuneCache {</code>
+<a class="anchor" href="#api-wgpu-tunecache" aria-label="Link to TuneCache">#</a>
+</div>
+<p class="api-desc">Persistent JSON-serializable cache mapping <code>(adapter_name, op_signature)</code> to the winning <code>CandidateTiming</code> discovered by <code>autotune</code>.</p>
+<ul class="api-fields">
+<li><code>// private fields</code> &mdash; Field <code>// private fields</code> of <code>TuneCache</code>.</li>
+</ul>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-tunecache-from-json" data-search="tunecache::from_json pub fn tunecache::from_json(string) -&gt; self raise @kernel.refused restore a `tunecache` from a json string produced by `tunecache::to_json`.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn TuneCache::from_json(String) -&gt; Self raise @kernel.Refused</code>
+<a class="anchor" href="#api-wgpu-tunecache-from-json" aria-label="Link to TuneCache::from_json">#</a>
+</div>
+<p class="api-desc">Restore a <code>TuneCache</code> from a JSON string produced by <code>TuneCache::to_json</code>.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-tunecache-get" data-search="tunecache::get pub fn tunecache::get(self, string) -&gt; candidatetiming? look up a cached winning timing by key.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn TuneCache::get(Self, String) -&gt; CandidateTiming?</code>
+<a class="anchor" href="#api-wgpu-tunecache-get" aria-label="Link to TuneCache::get">#</a>
+</div>
+<p class="api-desc">Look up a cached winning timing by key.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-tunecache-hits" data-search="tunecache::hits pub fn tunecache::hits(self) -&gt; int32 number of `autotune_cached` lookups satisfied without re-timing.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn TuneCache::hits(Self) -&gt; Int32</code>
+<a class="anchor" href="#api-wgpu-tunecache-hits" aria-label="Link to TuneCache::hits">#</a>
+</div>
+<p class="api-desc">Number of <code>autotune_cached</code> lookups satisfied without re-timing.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-tunecache-key-for" data-search="tunecache::key_for pub fn tunecache::key_for(string, @kernel.kernelspec) -&gt; string build a deterministic cache key from `(adapter_name, spec)`.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn TuneCache::key_for(String, @kernel.KernelSpec) -&gt; String</code>
+<a class="anchor" href="#api-wgpu-tunecache-key-for" aria-label="Link to TuneCache::key_for">#</a>
+</div>
+<p class="api-desc">Build a deterministic cache key from <code>(adapter_name, spec)</code>.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-tunecache-len" data-search="tunecache::len pub fn tunecache::len(self) -&gt; int32 number of entries currently stored in the cache.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn TuneCache::len(Self) -&gt; Int32</code>
+<a class="anchor" href="#api-wgpu-tunecache-len" aria-label="Link to TuneCache::len">#</a>
+</div>
+<p class="api-desc">Number of entries currently stored in the cache.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-tunecache-misses" data-search="tunecache::misses pub fn tunecache::misses(self) -&gt; int32 number of `autotune_cached` lookups that required live benchmarking.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn TuneCache::misses(Self) -&gt; Int32</code>
+<a class="anchor" href="#api-wgpu-tunecache-misses" aria-label="Link to TuneCache::misses">#</a>
+</div>
+<p class="api-desc">Number of <code>autotune_cached</code> lookups that required live benchmarking.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-tunecache-new" data-search="tunecache::new pub fn tunecache::new() -&gt; self create an empty `tunecache`.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn TuneCache::new() -&gt; Self</code>
+<a class="anchor" href="#api-wgpu-tunecache-new" aria-label="Link to TuneCache::new">#</a>
+</div>
+<p class="api-desc">Create an empty <code>TuneCache</code>.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-tunecache-put" data-search="tunecache::put pub fn tunecache::put(self, string, candidatetiming) -&gt; unit insert or overwrite a cached winning timing for `key`.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn TuneCache::put(Self, String, CandidateTiming) -&gt; Unit</code>
+<a class="anchor" href="#api-wgpu-tunecache-put" aria-label="Link to TuneCache::put">#</a>
+</div>
+<p class="api-desc">Insert or overwrite a cached winning timing for <code>key</code>.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-tunecache-to-json" data-search="tunecache::to_json pub fn tunecache::to_json(self) -&gt; string serialize the cache entries to a json string for disk persistence.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn TuneCache::to_json(Self) -&gt; String</code>
+<a class="anchor" href="#api-wgpu-tunecache-to-json" aria-label="Link to TuneCache::to_json">#</a>
+</div>
+<p class="api-desc">Serialize the cache entries to a JSON string for disk persistence.</p>
 </article>
 <article class="api-item api-item--struct" id="api-wgpu-tuneresult" data-search="tuneresult pub(all) struct tuneresult { autotuning result across a candidate pool.">
 <div class="api-item__sig">
@@ -1581,6 +1856,14 @@
 <a class="anchor" href="#api-wgpu-wgpubackend-execute" aria-label="Link to WgpuBackend::execute">#</a>
 </div>
 <p class="api-desc">Dispatches the kernel spec as compute pipelines on the wrapped GPU device.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-wgpubackend-execute-nd" data-search="wgpubackend::execute_nd pub fn wgpubackend::execute_nd(self, @kernel.kernelspec, array[@moonvec.ndarray]) -&gt; array[@moonvec.ndarray] raise execute `spec` on the webgpu backend directly over `@moonvec.ndarray` buffers, preserving `f32`/`f64` dtype on output arrays.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn WgpuBackend::execute_nd(Self, @kernel.KernelSpec, Array[@moonvec.NDArray]) -&gt; Array[@moonvec.NDArray] raise</code>
+<a class="anchor" href="#api-wgpu-wgpubackend-execute-nd" aria-label="Link to WgpuBackend::execute_nd">#</a>
+</div>
+<p class="api-desc">Execute <code>spec</code> on the WebGPU backend directly over <code>@moonvec.NDArray</code> buffers, preserving <code>F32</code>/<code>F64</code> dtype on output arrays.</p>
 </article>
 <article class="api-item api-item--method" id="api-wgpu-wgpubackend-name" data-search="wgpubackend::name pub fn wgpubackend::name(self) -&gt; string returns the backend name, `wgpu`.">
 <div class="api-item__sig">
@@ -1663,7 +1946,7 @@
     </div>
     <div class="skin-note" data-zh="稀有版本会在首次访问时随机出现：微暖纸 5% · 黑白织纹 7% · 像素 5% · 新造型 5%，同一会话保持不变。">Rare editions roll once per session: warm stock 5% · grayscale weave 7% · pixel 5% · neoplastic 5%.</div>
     <div class="foot-base">
-      <span>moontile <!--gen:version-->0.1.4<!--/gen--> · 8 packages · Apache-2.0</span>
+      <span>moontile <!--gen:version-->0.1.5<!--/gen--> · 8 packages · Apache-2.0</span>
       <span><a href="./index.html" data-zh="概览">Overview</a> · <a href="./guide.html" data-zh="指南">Guide</a> · <a href="./api.html" data-zh="参考">Reference</a> · <a href="./lab.html" data-zh="工坊">Studio</a> · <a href="https://mooncakes.io/docs/moonbitstack/moontile" target="_blank" rel="noopener">mooncakes.io ↗</a></span>
     </div>
   </div>

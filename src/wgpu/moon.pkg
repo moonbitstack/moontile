@@ -1,5 +1,6 @@
 import {
   "moonbitlang/core/bench",
+  "moonbitlang/core/json",
   "moonbitstack/moonnaga",
   "moonbitstack/moonnaga/back/wgsl",
   "moonbitstack/moonnaga/build",
@@ -7,6 +8,7 @@ import {
   "moonbitstack/moonnaga/valid",
   "moonbitstack/moonrand",
   "moonbitstack/moontile/kernel",
+  "moonbitstack/moonvec",
   "moonbitstack/moonwgpu",
   "moonbitstack/moonwgpu/types",
 }

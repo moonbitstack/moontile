@@ -59,6 +59,37 @@ pub(all) enum TileOp {
     pad~ : Int32,
   )
   FlashAttn(seq_len~ : Int32, head_dim~ : Int32)
+  /// Extended FlashAttention with causal mask, grouped-query attention (GQA), and sliding window.
+  FlashAttnEx(
+    seq_len~ : Int32,
+    head_dim~ : Int32,
+    causal~ : Bool,
+    q_heads~ : Int32,
+    kv_heads~ : Int32,
+    window~ : Int32,
+  )
+  /// Rotary position embedding applied to `(2k, 2k+1)` pairs along `head_dim`.
+  Rope(seq_len~ : Int32, head_dim~ : Int32, theta~ : Double)
+  /// Numerically stable row-wise softmax over `rows × cols`.
+  Softmax(rows~ : Int32, cols~ : Int32)
+  /// Dequantization-fused GEMM with group-wise quantized weights (`Int4`/`Int8`/`Fp4`/`Fp8`).
+  MatMulQuant(
+    m~ : Int32,
+    n~ : Int32,
+    k~ : Int32,
+    weight_dtype~ : TileDType,
+    group_size~ : Int32,
+  )
+  /// Fused gather-via-`index_map` and elementwise map without intermediate buffers.
+  Reindex(out_len~ : Int32, index_map~ : Array[Int32], op~ : ElemOp)
+  /// Fused gather-via-`index_map`, elementwise map, and row-wise reduction.
+  ReindexReduce(
+    rows~ : Int32,
+    cols~ : Int32,
+    index_map~ : Array[Int32],
+    op~ : ElemOp,
+    reduce~ : ReduceKind,
+  )
 }
 
 ///|
@@ -252,14 +283,29 @@ pub fn conv2d_spec(
 
 ///|
 /// Construct a FlashAttention (`softmax(Q * K^T / sqrt(d)) * V`) kernel specification.
+/// Emits `FlashAttn` when all extended flags are defaults, otherwise emits
+/// `FlashAttnEx` with causal masking, grouped-query heads (`q_heads` / `kv_heads`),
+/// and optional sliding-window restriction.
 pub fn flash_attn_spec(
   name : String,
   seq_len~ : Int32,
   head_dim~ : Int32,
   staged~ : Bool = true,
+  causal~ : Bool = false,
+  q_heads~ : Int32 = 1,
+  kv_heads~ : Int32 = 1,
+  window~ : Int32 = 0,
 ) -> KernelSpec {
   let wg = ceil_div(seq_len, 1)
   let block_s = if wg < 16 { wg } else { 16 }
+  let qh = if q_heads < 1 { 1 } else { q_heads }
+  let kvh = if kv_heads < 1 { 1 } else { kv_heads }
+  let is_extended = causal || qh > 1 || kvh > 1 || window > 0
+  let op : TileOp = if is_extended {
+    FlashAttnEx(seq_len~, head_dim~, causal~, q_heads=qh, kv_heads=kvh, window~)
+  } else {
+    FlashAttn(seq_len~, head_dim~)
+  }
   let tier = if staged {
     Staged(
       block=[block_s, head_dim],
@@ -273,14 +319,78 @@ pub fn flash_attn_spec(
   {
     name,
     tier,
-    op: FlashAttn(seq_len~, head_dim~),
+    op,
     inputs: [
-      { name: "q", len: seq_len * head_dim, read_only: true, },
-      { name: "k", len: seq_len * head_dim, read_only: true, },
-      { name: "v", len: seq_len * head_dim, read_only: true, },
+      { name: "q", len: qh * seq_len * head_dim, read_only: true, },
+      { name: "k", len: kvh * seq_len * head_dim, read_only: true, },
+      { name: "v", len: kvh * seq_len * head_dim, read_only: true, },
     ],
-    outputs: [{ name: "out", len: seq_len * head_dim, read_only: false, }],
+    outputs: [{ name: "out", len: qh * seq_len * head_dim, read_only: false, }],
     workgroup: (block_s, 1, 1),
+  }
+}
+
+///|
+/// Construct a rotary position embedding (RoPE) kernel specification.
+pub fn rope_spec(
+  name : String,
+  seq_len~ : Int32,
+  head_dim~ : Int32,
+  theta~ : Double = 10000.0,
+  staged~ : Bool = false,
+) -> KernelSpec {
+  let block_s = if seq_len < 16 {
+    if seq_len < 1 {
+      1
+    } else {
+      seq_len
+    }
+  } else {
+    16
+  }
+  let tier = if staged {
+    Staged(
+      block=[block_s, head_dim],
+      stages=1,
+      shared_bytes=block_s * head_dim * 8,
+      swizzle=None,
+    )
+  } else {
+    Auto(block=[block_s, head_dim])
+  }
+  let len = seq_len * head_dim
+  {
+    name,
+    tier,
+    op: Rope(seq_len~, head_dim~, theta~),
+    inputs: [{ name: "x", len, read_only: true, }],
+    outputs: [{ name: "out", len, read_only: false, }],
+    workgroup: (block_s, 1, 1),
+  }
+}
+
+///|
+/// Construct a numerically stable row-wise softmax kernel specification.
+pub fn softmax_spec(
+  name : String,
+  rows~ : Int32,
+  cols~ : Int32,
+  staged~ : Bool = true,
+) -> KernelSpec {
+  let wg = if cols < 1 { 1 } else if cols < 64 { cols } else { 64 }
+  let tier = if staged {
+    Staged(block=[wg], stages=1, shared_bytes=cols * 8, swizzle=None)
+  } else {
+    Auto(block=[wg])
+  }
+  let len = rows * cols
+  {
+    name,
+    tier,
+    op: Softmax(rows~, cols~),
+    inputs: [{ name: "x", len, read_only: true, }],
+    outputs: [{ name: "out", len, read_only: false, }],
+    workgroup: (wg, 1, 1),
   }
 }
 

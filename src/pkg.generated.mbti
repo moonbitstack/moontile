@@ -15,6 +15,8 @@ import {
 // Values
 pub fn autotune(@moonwgpu.Device, Array[@kernel.KernelSpec], Array[Array[Double]], adapter_name? : String, trials? : Int32, seed? : UInt64) -> @wgpu.TuneResult raise
 
+pub fn autotune_cached(@moonwgpu.Device, Array[@kernel.KernelSpec], Array[Array[Double]], @wgpu.TuneCache, adapter_name? : String, trials? : Int32, seed? : UInt64) -> @wgpu.TuneResult raise
+
 pub fn compact(Array[Int32]) -> @layout.Layout
 
 pub fn complement(@layout.Layout, cotarget? : Int32) -> @layout.Layout
@@ -22,6 +24,8 @@ pub fn complement(@layout.Layout, cotarget? : Int32) -> @layout.Layout
 pub fn compose(@layout.Layout, @layout.Layout) -> @layout.Layout raise @layout.Refused
 
 pub fn conv2d_spec(String, h~ : Int32, w~ : Int32, kh~ : Int32, kw~ : Int32, stride? : Int32, pad? : Int32, staged? : Bool) -> @kernel.KernelSpec
+
+pub fn dequantize_weight_blocks(ArrayView[Double], ArrayView[Double], group_size? : Int32) -> Array[Double]
 
 pub fn elementwise_spec(String, @kernel.ElemOp, Int32, block? : Int32, staged? : Bool) -> @kernel.KernelSpec
 
@@ -31,7 +35,9 @@ pub fn emit_spirv(@kernel.KernelSpec) -> Bytes raise @kernel.Refused
 
 pub fn emit_wgsl(@kernel.KernelSpec) -> String raise @kernel.Refused
 
-pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool) -> @kernel.KernelSpec
+pub fn emit_wgsl_subgroups(@kernel.KernelSpec, subgroups? : Bool) -> String raise @kernel.Refused
+
+pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool, causal? : Bool, q_heads? : Int32, kv_heads? : Int32, window? : Int32) -> @kernel.KernelSpec
 
 pub fn gemm_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool, stages? : Int32, swizzle? : @layout.Swizzle) -> @kernel.KernelSpec
 
@@ -41,15 +47,27 @@ pub fn logical_divide(@layout.Layout, @layout.Layout) -> @layout.Layout raise @l
 
 pub fn logical_product(@layout.Layout, @layout.Layout) -> @layout.Layout raise @layout.Refused
 
+pub fn matmul_quant_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, weight_dtype? : @kernel.TileDType, group_size? : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool) -> @kernel.KernelSpec
+
 pub fn mode(size~ : Int32, stride~ : Int32) -> @layout.Layout
 
 pub fn parse_tile_attr(String) -> @kernel.TileAttr raise @kernel.Refused
 
 pub fn product(@layout.Layout, @layout.Layout) -> @layout.Layout
 
+pub fn quantize_weight_blocks(ArrayView[Double], @kernel.TileDType, group_size? : Int32) -> (Array[Double], Array[Double])
+
+pub fn reindex_reduce_spec(String, @arrange.Arrange, rows~ : Int32, cols~ : Int32, @kernel.ElemOp, @kernel.ReduceKind, staged? : Bool) -> @kernel.KernelSpec raise @kernel.Refused
+
+pub fn reindex_spec(String, @arrange.Arrange, @kernel.ElemOp, block? : Int32, staged? : Bool) -> @kernel.KernelSpec raise @kernel.Refused
+
 pub fn right_inv(@layout.Layout) -> Array[Int32]
 
 pub fn rmsnorm_spec(String, rows~ : Int32, cols~ : Int32, eps? : Double, staged? : Bool) -> @kernel.KernelSpec
+
+pub fn rope_spec(String, seq_len~ : Int32, head_dim~ : Int32, theta? : Double, staged? : Bool) -> @kernel.KernelSpec
+
+pub fn softmax_spec(String, rows~ : Int32, cols~ : Int32, staged? : Bool) -> @kernel.KernelSpec
 
 pub fn tiled_divide(@layout.Layout, @layout.Layout) -> @layout.Layout raise @layout.Refused
 
@@ -107,6 +125,8 @@ pub using @layout {type SymDim}
 pub using @kernel {type TileAttr}
 
 pub using @kernel {type TileOp}
+
+pub using @wgpu {type TuneCache}
 
 pub using @wgpu {type TuneResult}
 

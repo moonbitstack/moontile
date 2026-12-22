@@ -5,21 +5,28 @@ import {
   "moonbitlang/core/debug",
   "moonbitstack/moonast/gen",
   "moonbitstack/moonast/quote",
+  "moonbitstack/moontile/arrange",
   "moonbitstack/moontile/layout",
 }
 
 // Values
 pub fn conv2d_spec(String, h~ : Int32, w~ : Int32, kh~ : Int32, kw~ : Int32, stride? : Int32, pad? : Int32, staged? : Bool) -> KernelSpec
 
+pub fn dequantize_weight_blocks(ArrayView[Double], ArrayView[Double], group_size? : Int32) -> Array[Double]
+
 pub fn elementwise_spec(String, ElemOp, Int32, block? : Int32, staged? : Bool) -> KernelSpec
 
-pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool) -> KernelSpec
+pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool, causal? : Bool, q_heads? : Int32, kv_heads? : Int32, window? : Int32) -> KernelSpec
 
 pub fn gemm_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool, stages? : Int32, swizzle? : @layout.Swizzle) -> KernelSpec
 
 pub fn generate_kernel_specs(String, String) -> String raise
 
+pub fn matmul_quant_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, weight_dtype? : TileDType, group_size? : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool) -> KernelSpec
+
 pub fn pack_fp4_tile(ArrayView[Double]) -> Bytes
+
+pub fn pack_int4_tile(ArrayView[Double]) -> Bytes
 
 pub fn parse_tile_attr(String) -> TileAttr raise Refused
 
@@ -29,9 +36,21 @@ pub fn quantize_scalar(Double, TileDType) -> Double
 
 pub fn quantize_tile(ArrayView[Double], TileDType) -> Array[Double]
 
+pub fn quantize_weight_blocks(ArrayView[Double], TileDType, group_size? : Int32) -> (Array[Double], Array[Double])
+
+pub fn reindex_reduce_spec(String, @arrange.Arrange, rows~ : Int32, cols~ : Int32, ElemOp, ReduceKind, staged? : Bool) -> KernelSpec raise Refused
+
+pub fn reindex_spec(String, @arrange.Arrange, ElemOp, block? : Int32, staged? : Bool) -> KernelSpec raise Refused
+
 pub fn rmsnorm_spec(String, rows~ : Int32, cols~ : Int32, eps? : Double, staged? : Bool) -> KernelSpec
 
+pub fn rope_spec(String, seq_len~ : Int32, head_dim~ : Int32, theta? : Double, staged? : Bool) -> KernelSpec
+
+pub fn softmax_spec(String, rows~ : Int32, cols~ : Int32, staged? : Bool) -> KernelSpec
+
 pub fn unpack_fp4_tile(BytesView, Int32) -> Array[Double]
+
+pub fn unpack_int4_tile(BytesView, Int32) -> Array[Double]
 
 // Errors
 pub(all) suberror Refused {
@@ -107,6 +126,8 @@ pub(all) enum TileDType {
   F8E4M3
   F8E5M2
   Fp4E2M1
+  Int8
+  Int4
 }
 pub fn TileDType::bits(Self) -> Int32
 
@@ -121,6 +142,12 @@ pub(all) enum TileOp {
   RmsNorm(rows~ : Int32, cols~ : Int32, eps~ : Double)
   Conv2d(h~ : Int32, w~ : Int32, kh~ : Int32, kw~ : Int32, stride~ : Int32, pad~ : Int32)
   FlashAttn(seq_len~ : Int32, head_dim~ : Int32)
+  FlashAttnEx(seq_len~ : Int32, head_dim~ : Int32, causal~ : Bool, q_heads~ : Int32, kv_heads~ : Int32, window~ : Int32)
+  Rope(seq_len~ : Int32, head_dim~ : Int32, theta~ : Double)
+  Softmax(rows~ : Int32, cols~ : Int32)
+  MatMulQuant(m~ : Int32, n~ : Int32, k~ : Int32, weight_dtype~ : TileDType, group_size~ : Int32)
+  Reindex(out_len~ : Int32, index_map~ : Array[Int32], op~ : ElemOp)
+  ReindexReduce(rows~ : Int32, cols~ : Int32, index_map~ : Array[Int32], op~ : ElemOp, reduce~ : ReduceKind)
 }
 
 // Type aliases
