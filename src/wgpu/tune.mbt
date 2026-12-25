@@ -22,10 +22,10 @@ pub(all) struct TuneResult {
 ///|
 /// Persistent JSON-serializable cache mapping `(adapter_name, op_signature)` to
 /// the winning `CandidateTiming` discovered by `autotune`.
-pub struct TuneCache {
-  priv entries : Map[String, CandidateTiming]
-  priv mut hits : Int32
-  priv mut misses : Int32
+struct TuneCache {
+  entries : Map[String, CandidateTiming]
+  mut hits : Int32
+  mut misses : Int32
 }
 
 ///|

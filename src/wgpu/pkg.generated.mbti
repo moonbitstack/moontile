@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moontile/wgpu"
 
 import {
@@ -31,9 +31,7 @@ pub(all) struct CandidateTiming {
   used_timestamp_query : Bool
 }
 
-pub struct TuneCache {
-  // private fields
-}
+type TuneCache
 pub fn TuneCache::from_json(String) -> Self raise @kernel.Refused
 pub fn TuneCache::get(Self, String) -> CandidateTiming?
 pub fn TuneCache::hits(Self) -> Int32

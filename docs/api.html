@@ -87,7 +87,7 @@
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.2"/><path d="M12.5 12.5L17 17"/></svg>
           <input id="api-search" type="search" placeholder="Filter symbols, signatures, descriptions…" data-zh-placeholder="筛选符号、签名或描述…" autocomplete="off" spellcheck="false" aria-label="Filter API entries">
         </label>
-        <span class="api-count" id="api-count">All 196 entries</span>
+        <span class="api-count" id="api-count">All 195 entries</span>
       </div>
       <p class="api-intro" data-zh="接口按包分节：先列函数，再列错误与类型（方法紧随所属类型），最后是 trait、方法与实现。每条声明都带稳定锚点，便于在文章或 issue 中引用。">Entries are grouped by package: standalone functions first, then errors and types with their methods nested under the owning type, followed by traits, methods, and implementations. Every declaration carries a stable anchor for citing from articles or issue threads.</p>
       <div class="api-empty" id="api-empty" data-zh="没有与当前筛选匹配的声明。按 Esc 清空检索。">No declaration matches this filter. Press Esc to clear the search.</div>
@@ -1740,17 +1740,75 @@
 <li><code>used_timestamp_query : Bool</code> &mdash; Whether timing came from a GPU timestamp query.</li>
 </ul>
 </article>
-<article class="api-item api-item--struct" id="api-wgpu-tunecache" data-search="tunecache pub struct tunecache { persistent json-serializable cache mapping `(adapter_name, op_signature)` to the winning `candidatetiming` discovered by `autotune`.">
+<article class="api-item api-item--struct" id="api-wgpu-tuneresult" data-search="tuneresult pub(all) struct tuneresult { autotuning result across a candidate pool.">
 <div class="api-item__sig">
 <span class="api-item__kind">struct</span>
-<code>pub struct TuneCache {</code>
-<a class="anchor" href="#api-wgpu-tunecache" aria-label="Link to TuneCache">#</a>
+<code>pub(all) struct TuneResult {</code>
+<a class="anchor" href="#api-wgpu-tuneresult" aria-label="Link to TuneResult">#</a>
 </div>
-<p class="api-desc">Persistent JSON-serializable cache mapping <code>(adapter_name, op_signature)</code> to the winning <code>CandidateTiming</code> discovered by <code>autotune</code>.</p>
+<p class="api-desc">Autotuning result across a candidate pool.</p>
 <ul class="api-fields">
-<li><code>// private fields</code> &mdash; Field <code>// private fields</code> of <code>TuneCache</code>.</li>
+<li><code>best_index : Int32</code> &mdash; Index of the fastest candidate.</li>
+<li><code>best_spec : @kernel.KernelSpec</code> &mdash; Winning KernelSpec.</li>
+<li><code>adapter_name : String</code> &mdash; Adapter label reported by the caller.</li>
+<li><code>timings : Array[CandidateTiming]</code> &mdash; Timings for every candidate.</li>
 </ul>
 </article>
+<article class="api-item api-item--struct" id="api-wgpu-wgpubackend" data-search="wgpubackend pub struct wgpubackend { webgpu / vulkan compute execution backend backed by `moonwgpu`.">
+<div class="api-item__sig">
+<span class="api-item__kind">struct</span>
+<code>pub struct WgpuBackend {</code>
+<a class="anchor" href="#api-wgpu-wgpubackend" aria-label="Link to WgpuBackend">#</a>
+</div>
+<p class="api-desc">WebGPU / Vulkan compute execution backend backed by <code>moonwgpu</code>.</p>
+<ul class="api-fields">
+<li><code>device : @moonwgpu.Device</code> &mdash; Field <code>device</code> of <code>WgpuBackend</code>.</li>
+<li><code>adapter_name : String</code> &mdash; Field <code>adapter_name</code> of <code>WgpuBackend</code>.</li>
+</ul>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-wgpubackend-execute" data-search="wgpubackend::execute pub fn wgpubackend::execute(self, @kernel.kernelspec, array[array[double]]) -&gt; array[array[double]] raise dispatches the kernel spec as compute pipelines on the wrapped gpu device.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn WgpuBackend::execute(Self, @kernel.KernelSpec, Array[Array[Double]]) -&gt; Array[Array[Double]] raise</code>
+<a class="anchor" href="#api-wgpu-wgpubackend-execute" aria-label="Link to WgpuBackend::execute">#</a>
+</div>
+<p class="api-desc">Dispatches the kernel spec as compute pipelines on the wrapped GPU device.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-wgpubackend-execute-nd" data-search="wgpubackend::execute_nd pub fn wgpubackend::execute_nd(self, @kernel.kernelspec, array[@moonvec.ndarray]) -&gt; array[@moonvec.ndarray] raise execute `spec` on the webgpu backend directly over `@moonvec.ndarray` buffers, preserving `f32`/`f64` dtype on output arrays.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn WgpuBackend::execute_nd(Self, @kernel.KernelSpec, Array[@moonvec.NDArray]) -&gt; Array[@moonvec.NDArray] raise</code>
+<a class="anchor" href="#api-wgpu-wgpubackend-execute-nd" aria-label="Link to WgpuBackend::execute_nd">#</a>
+</div>
+<p class="api-desc">Execute <code>spec</code> on the WebGPU backend directly over <code>@moonvec.NDArray</code> buffers, preserving <code>F32</code>/<code>F64</code> dtype on output arrays.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-wgpubackend-name" data-search="wgpubackend::name pub fn wgpubackend::name(self) -&gt; string returns the backend name, `wgpu`.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn WgpuBackend::name(Self) -&gt; String</code>
+<a class="anchor" href="#api-wgpu-wgpubackend-name" aria-label="Link to WgpuBackend::name">#</a>
+</div>
+<p class="api-desc">Returns the backend name, <code>wgpu</code>.</p>
+</article>
+<article class="api-item api-item--method" id="api-wgpu-wgpubackend-new" data-search="wgpubackend::new pub fn wgpubackend::new(@moonwgpu.device, adapter_name? : string) -&gt; self create a `wgpubackend` bound to `device`.">
+<div class="api-item__sig">
+<span class="api-item__kind">method</span>
+<code>pub fn WgpuBackend::new(@moonwgpu.Device, adapter_name? : String) -&gt; Self</code>
+<a class="anchor" href="#api-wgpu-wgpubackend-new" aria-label="Link to WgpuBackend::new">#</a>
+</div>
+<p class="api-desc">Create a <code>WgpuBackend</code> bound to <code>device</code>.</p>
+</article>
+<article class="api-item api-item--impl" id="api-wgpu-pub-impl-kernel-tilebackend-for-wgpubackend" data-search="pub impl @kernel.tilebackend for wgpubackend pub impl @kernel.tilebackend for wgpubackend trait implementation attached to `wgpubackend`.">
+<div class="api-item__sig">
+<span class="api-item__kind">impl</span>
+<code>pub impl @kernel.TileBackend for WgpuBackend</code>
+<a class="anchor" href="#api-wgpu-pub-impl-kernel-tilebackend-for-wgpubackend" aria-label="Link to pub impl @kernel.TileBackend for WgpuBackend">#</a>
+</div>
+<p class="api-desc">Trait implementation attached to <code>WgpuBackend</code>.</p>
+</article>
+</div>
+<div class="api-group">
+<div class="api-group__label">Methods &amp; implementations</div>
 <article class="api-item api-item--method" id="api-wgpu-tunecache-from-json" data-search="tunecache::from_json pub fn tunecache::from_json(string) -&gt; self raise @kernel.refused restore a `tunecache` from a json string produced by `tunecache::to_json`.">
 <div class="api-item__sig">
 <span class="api-item__kind">method</span>
@@ -1823,72 +1881,6 @@
 </div>
 <p class="api-desc">Serialize the cache entries to a JSON string for disk persistence.</p>
 </article>
-<article class="api-item api-item--struct" id="api-wgpu-tuneresult" data-search="tuneresult pub(all) struct tuneresult { autotuning result across a candidate pool.">
-<div class="api-item__sig">
-<span class="api-item__kind">struct</span>
-<code>pub(all) struct TuneResult {</code>
-<a class="anchor" href="#api-wgpu-tuneresult" aria-label="Link to TuneResult">#</a>
-</div>
-<p class="api-desc">Autotuning result across a candidate pool.</p>
-<ul class="api-fields">
-<li><code>best_index : Int32</code> &mdash; Index of the fastest candidate.</li>
-<li><code>best_spec : @kernel.KernelSpec</code> &mdash; Winning KernelSpec.</li>
-<li><code>adapter_name : String</code> &mdash; Adapter label reported by the caller.</li>
-<li><code>timings : Array[CandidateTiming]</code> &mdash; Timings for every candidate.</li>
-</ul>
-</article>
-<article class="api-item api-item--struct" id="api-wgpu-wgpubackend" data-search="wgpubackend pub struct wgpubackend { webgpu / vulkan compute execution backend backed by `moonwgpu`.">
-<div class="api-item__sig">
-<span class="api-item__kind">struct</span>
-<code>pub struct WgpuBackend {</code>
-<a class="anchor" href="#api-wgpu-wgpubackend" aria-label="Link to WgpuBackend">#</a>
-</div>
-<p class="api-desc">WebGPU / Vulkan compute execution backend backed by <code>moonwgpu</code>.</p>
-<ul class="api-fields">
-<li><code>device : @moonwgpu.Device</code> &mdash; Field <code>device</code> of <code>WgpuBackend</code>.</li>
-<li><code>adapter_name : String</code> &mdash; Field <code>adapter_name</code> of <code>WgpuBackend</code>.</li>
-</ul>
-</article>
-<article class="api-item api-item--method" id="api-wgpu-wgpubackend-execute" data-search="wgpubackend::execute pub fn wgpubackend::execute(self, @kernel.kernelspec, array[array[double]]) -&gt; array[array[double]] raise dispatches the kernel spec as compute pipelines on the wrapped gpu device.">
-<div class="api-item__sig">
-<span class="api-item__kind">method</span>
-<code>pub fn WgpuBackend::execute(Self, @kernel.KernelSpec, Array[Array[Double]]) -&gt; Array[Array[Double]] raise</code>
-<a class="anchor" href="#api-wgpu-wgpubackend-execute" aria-label="Link to WgpuBackend::execute">#</a>
-</div>
-<p class="api-desc">Dispatches the kernel spec as compute pipelines on the wrapped GPU device.</p>
-</article>
-<article class="api-item api-item--method" id="api-wgpu-wgpubackend-execute-nd" data-search="wgpubackend::execute_nd pub fn wgpubackend::execute_nd(self, @kernel.kernelspec, array[@moonvec.ndarray]) -&gt; array[@moonvec.ndarray] raise execute `spec` on the webgpu backend directly over `@moonvec.ndarray` buffers, preserving `f32`/`f64` dtype on output arrays.">
-<div class="api-item__sig">
-<span class="api-item__kind">method</span>
-<code>pub fn WgpuBackend::execute_nd(Self, @kernel.KernelSpec, Array[@moonvec.NDArray]) -&gt; Array[@moonvec.NDArray] raise</code>
-<a class="anchor" href="#api-wgpu-wgpubackend-execute-nd" aria-label="Link to WgpuBackend::execute_nd">#</a>
-</div>
-<p class="api-desc">Execute <code>spec</code> on the WebGPU backend directly over <code>@moonvec.NDArray</code> buffers, preserving <code>F32</code>/<code>F64</code> dtype on output arrays.</p>
-</article>
-<article class="api-item api-item--method" id="api-wgpu-wgpubackend-name" data-search="wgpubackend::name pub fn wgpubackend::name(self) -&gt; string returns the backend name, `wgpu`.">
-<div class="api-item__sig">
-<span class="api-item__kind">method</span>
-<code>pub fn WgpuBackend::name(Self) -&gt; String</code>
-<a class="anchor" href="#api-wgpu-wgpubackend-name" aria-label="Link to WgpuBackend::name">#</a>
-</div>
-<p class="api-desc">Returns the backend name, <code>wgpu</code>.</p>
-</article>
-<article class="api-item api-item--method" id="api-wgpu-wgpubackend-new" data-search="wgpubackend::new pub fn wgpubackend::new(@moonwgpu.device, adapter_name? : string) -&gt; self create a `wgpubackend` bound to `device`.">
-<div class="api-item__sig">
-<span class="api-item__kind">method</span>
-<code>pub fn WgpuBackend::new(@moonwgpu.Device, adapter_name? : String) -&gt; Self</code>
-<a class="anchor" href="#api-wgpu-wgpubackend-new" aria-label="Link to WgpuBackend::new">#</a>
-</div>
-<p class="api-desc">Create a <code>WgpuBackend</code> bound to <code>device</code>.</p>
-</article>
-<article class="api-item api-item--impl" id="api-wgpu-pub-impl-kernel-tilebackend-for-wgpubackend" data-search="pub impl @kernel.tilebackend for wgpubackend pub impl @kernel.tilebackend for wgpubackend trait implementation attached to `wgpubackend`.">
-<div class="api-item__sig">
-<span class="api-item__kind">impl</span>
-<code>pub impl @kernel.TileBackend for WgpuBackend</code>
-<a class="anchor" href="#api-wgpu-pub-impl-kernel-tilebackend-for-wgpubackend" aria-label="Link to pub impl @kernel.TileBackend for WgpuBackend">#</a>
-</div>
-<p class="api-desc">Trait implementation attached to <code>WgpuBackend</code>.</p>
-</article>
 </div>
 </section>
 <section class="api-pkg" id="pkg-laws" data-pkg="moonbitstack/moontile/laws" data-search="moonbitstack/moontile/laws executable formal laws for tile spans, padded sizes, stage ring slots, and workgroup limits, checked by z3.">
@@ -1946,7 +1938,7 @@
     </div>
     <div class="skin-note" data-zh="稀有版本会在首次访问时随机出现：微暖纸 5% · 黑白织纹 7% · 像素 5% · 新造型 5%，同一会话保持不变。">Rare editions roll once per session: warm stock 5% · grayscale weave 7% · pixel 5% · neoplastic 5%.</div>
     <div class="foot-base">
-      <span>moontile <!--gen:version-->0.1.5<!--/gen--> · 8 packages · Apache-2.0</span>
+      <span>moontile <!--gen:version-->0.1.6<!--/gen--> · 8 packages · Apache-2.0</span>
       <span><a href="./index.html" data-zh="概览">Overview</a> · <a href="./guide.html" data-zh="指南">Guide</a> · <a href="./api.html" data-zh="参考">Reference</a> · <a href="./lab.html" data-zh="工坊">Studio</a> · <a href="https://mooncakes.io/docs/moonbitstack/moontile" target="_blank" rel="noopener">mooncakes.io ↗</a></span>
     </div>
   </div>
