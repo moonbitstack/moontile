@@ -1,7 +1,7 @@
 import {
   "moonbitlang/core/bench",
   "moonbitlang/core/debug",
-  "moonbitlang/core/json",
+  "moonbitstack/moonjson",
   "moonbitstack/moonnaga",
   "moonbitstack/moonnaga/back/wgsl",
   "moonbitstack/moonnaga/build",

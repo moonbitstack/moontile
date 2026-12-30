@@ -4,6 +4,7 @@ version = "0.2.2"
 
 import {
   "moonbitstack/moonast@0.6.0",
+  "moonbitstack/moonjson@0.8.0",
   "moonbitstack/moonknob@0.5.0",
   "moonbitstack/moonsmt@0.2.0",
   "moonbitstack/moonnum@0.7.0",

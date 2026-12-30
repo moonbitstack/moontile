@@ -192,16 +192,16 @@ pub fn TuneCache::to_json(self : TuneCache) -> String {
       "ts": Json::boolean(t.used_timestamp_query),
     })
   }
-  Json::object(obj).stringify()
+  @moonjson.dumps(Json::object(obj))
 }
 
 ///|
 /// Restore a `TuneCache` from a JSON string produced by `TuneCache::to_json`.
 pub fn TuneCache::from_json(raw : String) -> TuneCache raise @kernel.Refused {
-  let parsed = @json.parse(raw) catch {
+  let parsed = @moonjson.loads(raw, flavor=@moonjson.strict) catch {
     err =>
       raise @kernel.Refused::InvalidSpec(
-        "invalid TuneCache JSON: " + Show::to_string(err),
+        "invalid TuneCache JSON: " + err.message(),
       )
   }
   let cache = TuneCache::new()
