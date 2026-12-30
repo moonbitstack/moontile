@@ -3,6 +3,8 @@ package "moonbitstack/moontile/layout"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonward",
 }
 
 // Values
@@ -42,8 +44,16 @@ pub(all) suberror Refused {
   EmptyLayout
   UnknownParam(name~ : String)
   SmtError(reason~ : String)
+  InvalidSpec(String)
+  UnsupportedOp(String)
+  BackendFailure(String)
+  OutOfBounds(String)
+  RaceDetected(String)
+  BarrierDeadlock(String)
 }
 pub fn Refused::message(Self) -> String
+pub impl Show for Refused
+pub impl @moonward.ErrorClassified for Refused
 
 // Types and methods
 #derive(Eq)
@@ -90,6 +100,24 @@ pub(all) enum SymDim {
 }
 pub fn SymDim::eval(Self, Map[String, Int32]) -> Int32 raise Refused
 pub fn SymDim::simplify(Self) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TileConfig {
+  max_stages : Int32
+  banks : Int32
+  use_subgroups : Bool
+  use_coop_matrix : Bool
+  subgroup_size : Int32
+  check_races : Bool
+  check_bounds : Bool
+  max_shared_bytes : Int32
+  max_workgroup_size : Int32
+  tune_trials : Int32
+}
+pub fn TileConfig::default() -> Self
+pub fn TileConfig::new(max_stages? : Int32, banks? : Int32, use_subgroups? : Bool, use_coop_matrix? : Bool, subgroup_size? : Int32, check_races? : Bool, check_bounds? : Bool, max_shared_bytes? : Int32, max_workgroup_size? : Int32, tune_trials? : Int32) -> Self
+pub fn TileConfig::resolve(config? : Self, max_stages? : Int32, banks? : Int32, use_subgroups? : Bool, use_coop_matrix? : Bool, subgroup_size? : Int32, check_races? : Bool, check_bounds? : Bool, max_shared_bytes? : Int32, max_workgroup_size? : Int32, tune_trials? : Int32, wins? : @moonknob.Wins) -> Self
+pub impl @moonknob.Mergeable for TileConfig
 
 // Type aliases
 

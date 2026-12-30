@@ -1,5 +1,7 @@
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moonsmt/smtlib",
   "moonbitstack/moonstl/egraph",
+  "moonbitstack/moonward",
 }

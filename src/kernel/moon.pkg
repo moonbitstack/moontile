@@ -5,6 +5,8 @@ import {
   "moonbitstack/moonast/gen",
   "moonbitstack/moonast/quote",
   "moonbitstack/moonnum/fp",
+  "moonbitstack/moonstl/egraph",
   "moonbitstack/moontile/arrange",
   "moonbitstack/moontile/layout",
+  "moonbitstack/moonvar/slice",
 }

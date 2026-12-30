@@ -2,10 +2,13 @@
 package "moonbitstack/moontile/wgpu"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonnaga",
   "moonbitstack/moontile/kernel",
+  "moonbitstack/moontile/layout",
   "moonbitstack/moonvec",
   "moonbitstack/moonwgpu",
+  "moonbitstack/moonwgpu/interop",
 }
 
 // Values
@@ -13,13 +16,17 @@ pub fn autotune(@moonwgpu.Device, Array[@kernel.KernelSpec], Array[Array[Double]
 
 pub fn autotune_cached(@moonwgpu.Device, Array[@kernel.KernelSpec], Array[Array[Double]], TuneCache, adapter_name? : String, trials? : Int32, seed? : UInt64) -> TuneResult raise
 
-pub fn emit_naga(@kernel.KernelSpec) -> @moonnaga.Module raise @kernel.Refused
+pub fn emit_naga(@kernel.KernelSpec) -> @moonnaga.Module raise @layout.Refused
 
-pub fn emit_spirv(@kernel.KernelSpec) -> Bytes raise @kernel.Refused
+pub fn emit_naga_coop(@kernel.KernelSpec, config? : CoopMatrixConfig) -> @moonnaga.Module raise @layout.Refused
 
-pub fn emit_wgsl(@kernel.KernelSpec) -> String raise @kernel.Refused
+pub fn emit_spirv(@kernel.KernelSpec) -> Bytes raise @layout.Refused
 
-pub fn emit_wgsl_subgroups(@kernel.KernelSpec, subgroups? : Bool) -> String raise @kernel.Refused
+pub fn emit_wgsl(@kernel.KernelSpec) -> String raise @layout.Refused
+
+pub fn emit_wgsl_subgroups(@kernel.KernelSpec, subgroups? : Bool, subgroup_size? : Int32) -> String raise @layout.Refused
+
+pub fn prune_candidates(Array[@kernel.KernelSpec], @layout.TileConfig) -> Array[@kernel.KernelSpec]
 
 // Errors
 
@@ -31,8 +38,24 @@ pub(all) struct CandidateTiming {
   used_timestamp_query : Bool
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct CoopMatrixConfig {
+  m : Int32
+  n : Int32
+  k : Int32
+  subgroup_size : Int32
+  hardware_coop : Bool
+}
+pub fn CoopMatrixConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ResidentStats {
+  host_copy_bytes : Int64
+  pipeline_cache_hit : Bool
+}
+
 type TuneCache
-pub fn TuneCache::from_json(String) -> Self raise @kernel.Refused
+pub fn TuneCache::from_json(String) -> Self raise @layout.Refused
 pub fn TuneCache::get(Self, String) -> CandidateTiming?
 pub fn TuneCache::hits(Self) -> Int32
 pub fn TuneCache::key_for(String, @kernel.KernelSpec) -> String
@@ -52,9 +75,15 @@ pub(all) struct TuneResult {
 pub struct WgpuBackend {
   device : @moonwgpu.Device
   adapter_name : String
+  mut cache_hits : Int32
+  mut cache_misses : Int32
+  // private fields
 }
+pub fn WgpuBackend::cache_hits(Self) -> Int32
+pub fn WgpuBackend::cache_misses(Self) -> Int32
 pub fn WgpuBackend::execute(Self, @kernel.KernelSpec, Array[Array[Double]]) -> Array[Array[Double]] raise
 pub fn WgpuBackend::execute_nd(Self, @kernel.KernelSpec, Array[@moonvec.NDArray]) -> Array[@moonvec.NDArray] raise
+pub fn WgpuBackend::execute_resident(Self, @kernel.KernelSpec, Array[@interop.SharedBufferHandle], @interop.SharedBufferHandle) -> ResidentStats raise
 pub fn WgpuBackend::name(Self) -> String
 pub fn WgpuBackend::new(@moonwgpu.Device, adapter_name? : String) -> Self
 pub impl @kernel.TileBackend for WgpuBackend
@@ -62,3 +91,6 @@ pub impl @kernel.TileBackend for WgpuBackend
 // Type aliases
 
 // Traits
+pub(open) trait TuneRunner {
+  fn time_candidate(Self, @kernel.KernelSpec, Array[Array[Double]]) -> Int64 raise
+}

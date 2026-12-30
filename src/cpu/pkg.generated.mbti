@@ -3,10 +3,27 @@ package "moonbitstack/moontile/cpu"
 
 import {
   "moonbitstack/moontile/kernel",
+  "moonbitstack/moontile/layout",
+  "moonbitstack/moonvar/slice",
   "moonbitstack/moonvec",
 }
 
 // Values
+pub fn axpy_f32_slice(Array[Float], Float, Array[Float], Int32, Int32) -> Unit
+
+pub fn cpu_exec_program(@kernel.TileProgram, Array[Array[Double]]) -> Array[Double] raise @layout.Refused
+
+pub fn cpu_flash_attn3(Int32, Int32, Int32, Bool, Int32, Int32, Int32, Double, Int32, Bool, Double, Array[Array[Double]]) -> Array[Double] raise
+
+pub fn cpu_matmul_quant(Int32, Int32, Int32, Int32, @kernel.TileDType, Int32, Array[Array[Double]]) -> Array[Double] raise
+
+pub fn cpu_mx_dot_f32(ArrayView[Float], ArrayView[Float], format? : @kernel.TileDType) -> Float raise @layout.Refused
+
+pub fn dot_f32_slice(@slice.MutByteSlice, Int32, @slice.MutByteSlice, Int32, Int32) -> Float raise
+
+pub fn gemm_f32_slices(CpuBackend, @slice.MutByteSlice, @slice.MutByteSlice, @slice.MutByteSlice, Int32, Int32, Int32) -> Unit raise
+
+pub fn gemm_row_f32_tile(Array[Float], Array[Float], Int32, Int32, Int32, @slice.MutByteSlice) -> Unit raise
 
 // Errors
 

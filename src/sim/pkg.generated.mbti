@@ -4,6 +4,7 @@ package "moonbitstack/moontile/sim"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moontile/kernel",
+  "moonbitstack/moontile/layout",
   "moonbitstack/moonvec",
 }
 
@@ -16,13 +17,19 @@ pub struct SharedMem {
   data : Array[Double]
   mut reads : Int32
   mut writes : Int32
+  mut bank_conflicts : Int32
+  mut subgroup_barriers : Int32
   config : SimConfig
   // private fields
 }
-pub fn SharedMem::barrier(Self, Int32, Int32) -> Unit raise @kernel.Refused
+pub fn SharedMem::barrier(Self, Int32, Int32) -> Unit raise @layout.Refused
+pub fn SharedMem::count_wave_conflicts(Self, ArrayView[Int32]) -> Int32
+pub fn SharedMem::flush_bank_wave(Self) -> Unit
 pub fn SharedMem::new(Int32, config? : SimConfig) -> Self
-pub fn SharedMem::read(Self, Int32, Int32) -> Double raise @kernel.Refused
-pub fn SharedMem::write(Self, Int32, Int32, Double) -> Unit raise @kernel.Refused
+pub fn SharedMem::read(Self, Int32, Int32) -> Double raise @layout.Refused
+pub fn SharedMem::record_bank(Self, Int32) -> Int32
+pub fn SharedMem::subgroup_barrier(Self, Int32, Int32) -> Unit raise @layout.Refused
+pub fn SharedMem::write(Self, Int32, Int32, Double) -> Unit raise @layout.Refused
 
 pub struct SimBackend {
   config : SimConfig
@@ -31,23 +38,29 @@ pub fn SimBackend::execute(Self, @kernel.KernelSpec, Array[Array[Double]]) -> Ar
 pub fn SimBackend::execute_nd(Self, @kernel.KernelSpec, Array[@moonvec.NDArray]) -> Array[@moonvec.NDArray] raise
 pub fn SimBackend::name(Self) -> String
 pub fn SimBackend::new(config? : SimConfig) -> Self
-pub fn SimBackend::run_traced(Self, @kernel.KernelSpec, Array[Array[Double]]) -> (Array[Array[Double]], SimTrace) raise @kernel.Refused
+pub fn SimBackend::run_traced(Self, @kernel.KernelSpec, Array[Array[Double]]) -> (Array[Array[Double]], SimTrace) raise @layout.Refused
 pub impl @kernel.TileBackend for SimBackend
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SimConfig {
   check_races : Bool
   check_bounds : Bool
+  track_bank_conflicts : Bool
+  banks : Int32
+  subgroup_size : Int32
 }
 pub fn SimConfig::default() -> Self
+pub fn SimConfig::from_tile_config(@layout.TileConfig) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SimTrace {
   workgroups_run : Int32
   barriers_hit : Int32
+  subgroup_barriers : Int32
   shared_reads : Int32
   shared_writes : Int32
   max_shared_used : Int32
+  bank_conflicts : Int32
 }
 
 // Type aliases

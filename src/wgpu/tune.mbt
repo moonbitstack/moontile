@@ -2,6 +2,37 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+/// Open runner contract allowing custom timing harnesses to plug into autotune.
+pub(open) trait TuneRunner {
+  /// Time one candidate kernel and return elapsed nanoseconds.
+  fn time_candidate(Self, @kernel.KernelSpec, Array[Array[Double]]) -> Int64 raise
+}
+
+///|
+/// Prune autotune candidates whose workgroup size or shared memory exceeds
+/// the limits declared in `config`.
+pub fn prune_candidates(
+  candidates : Array[@kernel.KernelSpec],
+  config : @kernel.TileConfig,
+) -> Array[@kernel.KernelSpec] {
+  let kept : Array[@kernel.KernelSpec] = []
+  for spec in candidates {
+    let invocations = spec.workgroup.0 * spec.workgroup.1 * spec.workgroup.2
+    if invocations <= 0 || invocations > config.max_workgroup_size {
+      continue
+    }
+    let shared_ok = match spec.tier {
+      Staged(shared_bytes~, ..) => shared_bytes <= config.max_shared_bytes
+      _ => true
+    }
+    if shared_ok {
+      kept.push(spec)
+    }
+  }
+  kept
+}
+
+///|
 /// Timing summary for one autotuned kernel candidate.
 pub(all) struct CandidateTiming {
   name : String
@@ -54,10 +85,11 @@ fn dtype_tag(dt : @kernel.TileDType) -> String {
     F32 => "f32"
     F16 => "f16"
     Bf16 => "bf16"
-    F8E4M3 => "f8e4m3"
-    F8E5M2 => "f8e5m2"
-    Fp4E2M1 => "fp4e2m1"
-    Int8 => "i8"
+    F8E4M3 | MxFp8E4M3 => "f8e4m3"
+    F8E5M2 | MxFp8E5M2 => "f8e5m2"
+    MxFp6E3M2 => "mxfp6e3m2"
+    Fp4E2M1 | MxFp4E2M1 => "fp4e2m1"
+    Int8 | MxInt8 => "i8"
     Int4 => "i4"
   }
 }
@@ -86,6 +118,17 @@ pub fn TuneCache::key_for(
     FlashAttn(seq_len~, head_dim~) => "attn:\{seq_len}x\{head_dim}"
     FlashAttnEx(seq_len~, head_dim~, causal~, q_heads~, kv_heads~, window~) =>
       "attnx:\{q_heads}/\{kv_heads}:\{seq_len}x\{head_dim}:\{causal}:\{window}"
+    FlashAttn3(
+      seq_len~,
+      head_dim~,
+      causal~,
+      q_heads~,
+      kv_heads~,
+      window~,
+      paged_kv~,
+      ..
+    ) =>
+      "attn3:\{q_heads}/\{kv_heads}:\{seq_len}x\{head_dim}:\{causal}:\{window}:\{paged_kv}"
     Rope(seq_len~, head_dim~, ..) => "rope:\{seq_len}x\{head_dim}"
     Softmax(rows~, cols~) => "softmax:\{rows}x\{cols}"
     MatMulQuant(m~, n~, k~, weight_dtype~, group_size~) =>
@@ -93,6 +136,10 @@ pub fn TuneCache::key_for(
     Reindex(out_len~, ..) => "reindex:\{out_len}"
     ReindexReduce(rows~, cols~, reduce~, ..) =>
       "reindex_red:\{rows}x\{cols}:\{reduce_tag(reduce)}"
+    AssocScan(rows~, cols~, ..) => "scan:\{rows}x\{cols}"
+    ChunkSsm(seq_len~, state_dim~, chunk_size~) =>
+      "ssm:\{seq_len}x\{state_dim}:\{chunk_size}"
+    Program(prog) => "prog:\{prog.name}:\{prog.out_len}"
   }
   "\{adapter_name}|" + op_sig
 }

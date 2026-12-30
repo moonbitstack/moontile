@@ -3,7 +3,8 @@
 
 ///|
 /// Element scalar precision supported by `moontile` mixed-precision tiles,
-/// backed by `moonnum/fp` IEEE/OCP low-precision types.
+/// backed by `moonnum/fp` IEEE/OCP low-precision types and OCP Microscaling
+/// (`MX` v1.0) 32-element shared `Ue8m0` blocks.
 #derive(Eq, @debug.Debug)
 pub(all) enum TileDType {
   F64
@@ -17,6 +18,16 @@ pub(all) enum TileDType {
   Int8
   /// 4-bit signed symmetric integer quantization (`[-8, 7]`).
   Int4
+  /// OCP Microscaling FP8 (E4M3) 32-element block with shared `Ue8m0` scale.
+  MxFp8E4M3
+  /// OCP Microscaling FP8 (E5M2) 32-element block with shared `Ue8m0` scale.
+  MxFp8E5M2
+  /// OCP Microscaling FP6 (E3M2) 32-element block with shared `Ue8m0` scale.
+  MxFp6E3M2
+  /// OCP Microscaling FP4 (E2M1) 32-element block with shared `Ue8m0` scale.
+  MxFp4E2M1
+  /// OCP Microscaling Int8 32-element block with shared `Ue8m0` scale.
+  MxInt8
 }
 
 ///|
@@ -26,8 +37,22 @@ pub fn TileDType::bits(self : TileDType) -> Int32 {
     F64 => 64
     F32 => 32
     F16 | Bf16 => 16
-    F8E4M3 | F8E5M2 | Int8 => 8
-    Fp4E2M1 | Int4 => 4
+    F8E4M3 | F8E5M2 | Int8 | MxFp8E4M3 | MxFp8E5M2 | MxInt8 => 8
+    MxFp6E3M2 => 6
+    Fp4E2M1 | Int4 | MxFp4E2M1 => 4
+  }
+}
+
+///|
+/// Convert an OCP `MX` `TileDType` variant to its `@moonnum/fp.MxFormat`.
+pub fn TileDType::mx_format(self : TileDType) -> @fp.MxFormat? {
+  match self {
+    MxFp8E4M3 => Some(@fp.MxFormat::MxFp8E4M3)
+    MxFp8E5M2 => Some(@fp.MxFormat::MxFp8E5M2)
+    MxFp6E3M2 => Some(@fp.MxFormat::MxFp6E3M2)
+    MxFp4E2M1 => Some(@fp.MxFormat::MxFp4E2M1)
+    MxInt8 => Some(@fp.MxFormat::MxInt8)
+    _ => None
   }
 }
 
@@ -51,10 +76,11 @@ pub fn quantize_scalar(x : Double, dtype : TileDType) -> Double {
     F32 => Float::from_double(x).to_double()
     F16 => @fp.F16::of_f64(x).to_f64()
     Bf16 => @fp.Bf16::of_f64(x).to_f64()
-    F8E4M3 => @fp.F8E4M3::of_f64(x).to_f64()
-    F8E5M2 => @fp.F8E5M2::of_f64(x).to_f64()
-    Fp4E2M1 => @fp.Fp4E2M1::of_f64(x).to_f64()
-    Int8 => clamp_round(x, -127.0, 127.0)
+    F8E4M3 | MxFp8E4M3 => @fp.F8E4M3::of_f64(x).to_f64()
+    F8E5M2 | MxFp8E5M2 => @fp.F8E5M2::of_f64(x).to_f64()
+    MxFp6E3M2 => clamp_round(x, -28.0, 28.0)
+    Fp4E2M1 | MxFp4E2M1 => @fp.Fp4E2M1::of_f64(x).to_f64()
+    Int8 | MxInt8 => clamp_round(x, -127.0, 127.0)
     Int4 => clamp_round(x, -8.0, 7.0)
   }
 }
@@ -88,6 +114,39 @@ pub fn pack_fp4_tile(values : ArrayView[Double]) -> Bytes {
 }
 
 ///|
+/// Pack `Fp4E2M1` scalars directly into a mutable byte slice without extra
+/// intermediate `Bytes` allocation. Returns the number of bytes written.
+pub fn pack_fp4_into(
+  values : ArrayView[Double],
+  dst : @slice.MutByteSlice,
+) -> Int32 raise Refused {
+  let n = values.length()
+  let needed = (n + 1) / 2
+  if dst.length() < needed {
+    raise Refused::OutOfBounds(
+      "pack_fp4_into dst len \{dst.length()} < \{needed}",
+    )
+  }
+  let mut i = 0
+  let mut out_idx = 0
+  while i < n {
+    let lo = @fp.Fp4E2M1::of_f64(values[i])
+    let hi = if i + 1 < n {
+      @fp.Fp4E2M1::of_f64(values[i + 1])
+    } else {
+      @fp.Fp4E2M1::of_f64(0.0)
+    }
+    dst.put_u8(out_idx, @fp.Fp4E2M1::pack_pair(lo, hi).to_int()) catch {
+      _ =>
+        raise Refused::OutOfBounds("pack_fp4_into write failed at \{out_idx}")
+    }
+    i = i + 2
+    out_idx = out_idx + 1
+  }
+  needed
+}
+
+///|
 /// Unpack `count` `Fp4E2M1` scalars from packed bytes via `@fp.Fp4E2M1::unpack_pair`.
 pub fn unpack_fp4_tile(packed : BytesView, count : Int32) -> Array[Double] {
   let out : Array[Double] = []
@@ -105,4 +164,76 @@ pub fn unpack_fp4_tile(packed : BytesView, count : Int32) -> Array[Double] {
     }
   }
   out
+}
+
+///|
+/// Pack signed symmetric 4-bit integers (`[-8, 7]`) two per byte into `dst`.
+pub fn pack_int4_into(
+  values : ArrayView[Double],
+  dst : @slice.MutByteSlice,
+) -> Int32 raise Refused {
+  let n = values.length()
+  let needed = (n + 1) / 2
+  if dst.length() < needed {
+    raise Refused::OutOfBounds(
+      "pack_int4_into dst len \{dst.length()} < \{needed}",
+    )
+  }
+  let mut i = 0
+  let mut out_idx = 0
+  while i < n {
+    let lo = clamp_round(values[i], -8.0, 7.0).to_int() & 0x0F
+    let hi = if i + 1 < n {
+      clamp_round(values[i + 1], -8.0, 7.0).to_int() & 0x0F
+    } else {
+      0
+    }
+    dst.put_u8(out_idx, lo | (hi << 4)) catch {
+      _ =>
+        raise Refused::OutOfBounds("pack_int4_into write failed at \{out_idx}")
+    }
+    i = i + 2
+    out_idx = out_idx + 1
+  }
+  needed
+}
+
+///|
+/// Quantize a 32-element `Float` vector into an OCP Microscaling `@fp.MxBlock`.
+pub fn quantize_mx_block(
+  values : ArrayView[Float],
+  format~ : @fp.MxFormat = @fp.MxFormat::MxFp8E4M3,
+) -> @fp.MxBlock raise Refused {
+  @fp.mx_quantize_f32(values, format~) catch {
+    err => raise Refused::InvalidSpec("mx quantize failed: " + err.to_string())
+  }
+}
+
+///|
+/// Dequantize an OCP Microscaling `@fp.MxBlock` back to 32 `Float` values.
+pub fn dequantize_mx_block(block : @fp.MxBlock) -> Array[Float] raise Refused {
+  @fp.mx_dequantize_f32(block) catch {
+    err =>
+      raise Refused::InvalidSpec("mx dequantize failed: " + err.to_string())
+  }
+}
+
+///|
+/// Write an OCP Microscaling `@fp.MxBlock` directly into a mutable byte slice.
+pub fn pack_mx_into(
+  block : @fp.MxBlock,
+  dst : @slice.MutByteSlice,
+) -> Int32 raise Refused {
+  block.write_into(dst) catch {
+    err =>
+      raise Refused::OutOfBounds("mx write_into failed: " + err.to_string())
+  }
+}
+
+///|
+/// Compute the dot product of two OCP Microscaling `@fp.MxBlock` blocks.
+pub fn mx_dot_block(a : @fp.MxBlock, b : @fp.MxBlock) -> Float raise Refused {
+  @fp.mx_dot_f32(a, b) catch {
+    err => raise Refused::InvalidSpec("mx dot failed: " + err.to_string())
+  }
 }

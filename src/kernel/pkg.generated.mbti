@@ -5,32 +5,68 @@ import {
   "moonbitlang/core/debug",
   "moonbitstack/moonast/gen",
   "moonbitstack/moonast/quote",
+  "moonbitstack/moonnum/fp",
   "moonbitstack/moontile/arrange",
   "moonbitstack/moontile/layout",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
+pub fn advance(BlockPtr, Int32, Int32) -> BlockPtr
+
+pub fn affine_combine((Double, Double), (Double, Double)) -> (Double, Double)
+
+pub fn assoc_scan_spec(String, rows~ : Int32, cols~ : Int32, scan_op? : ScanOp, staged? : Bool) -> KernelSpec
+
+pub fn chunk_ssm_spec(String, seq_len~ : Int32, state_dim~ : Int32, chunk_size? : Int32, staged? : Bool) -> KernelSpec
+
 pub fn conv2d_spec(String, h~ : Int32, w~ : Int32, kh~ : Int32, kw~ : Int32, stride? : Int32, pad? : Int32, staged? : Bool) -> KernelSpec
+
+pub fn dequantize_mx_block(@fp.MxBlock) -> Array[Float] raise @layout.Refused
 
 pub fn dequantize_weight_blocks(ArrayView[Double], ArrayView[Double], group_size? : Int32) -> Array[Double]
 
 pub fn elementwise_spec(String, ElemOp, Int32, block? : Int32, staged? : Bool) -> KernelSpec
 
+pub fn eval_assoc_scan(Int32, Int32, ScanOp, Array[Array[Double]]) -> Array[Double]
+
+pub fn eval_chunk_ssm(Int32, Int32, Int32, Array[Double], Array[Double]) -> Array[Double]
+
+pub fn eval_program(TileProgram, Array[Array[Double]]) -> Array[Double] raise @layout.Refused
+
+pub fn flash_attn3_spec(String, seq_len~ : Int32, head_dim~ : Int32, causal? : Bool, q_heads? : Int32, kv_heads? : Int32, window? : Int32, alibi_slope? : Double, page_size? : Int32, paged_kv? : Bool, fp8_scale? : Double, staged? : Bool) -> KernelSpec
+
 pub fn flash_attn_spec(String, seq_len~ : Int32, head_dim~ : Int32, staged? : Bool, causal? : Bool, q_heads? : Int32, kv_heads? : Int32, window? : Int32) -> KernelSpec
+
+pub fn fuse_tile_graph(String, Array[GraphOp], block? : (Int32, Int32)) -> FusedPlan raise @layout.Refused
 
 pub fn gemm_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool, stages? : Int32, swizzle? : @layout.Swizzle) -> KernelSpec
 
 pub fn generate_kernel_specs(String, String) -> String raise
 
+pub fn make_block_ptr(Int32, shape~ : (Int32, Int32), strides~ : (Int32, Int32), offsets? : (Int32, Int32), block_shape? : (Int32, Int32), order? : (Int32, Int32)) -> BlockPtr
+
 pub fn matmul_quant_spec(String, m~ : Int32, n~ : Int32, k~ : Int32, weight_dtype? : TileDType, group_size? : Int32, block_m? : Int32, block_n? : Int32, staged? : Bool) -> KernelSpec
+
+pub fn mx_dot_block(@fp.MxBlock, @fp.MxBlock) -> Float raise @layout.Refused
+
+pub fn pack_fp4_into(ArrayView[Double], @slice.MutByteSlice) -> Int32 raise @layout.Refused
 
 pub fn pack_fp4_tile(ArrayView[Double]) -> Bytes
 
+pub fn pack_int4_into(ArrayView[Double], @slice.MutByteSlice) -> Int32 raise @layout.Refused
+
 pub fn pack_int4_tile(ArrayView[Double]) -> Bytes
 
-pub fn parse_tile_attr(String) -> TileAttr raise Refused
+pub fn pack_mx_into(@fp.MxBlock, @slice.MutByteSlice) -> Int32 raise @layout.Refused
+
+pub fn parse_tile_attr(String) -> TileAttr raise @layout.Refused
 
 pub fn parse_tile_decls(String, String) -> Array[(String, TileAttr)] raise
+
+pub fn program_id(Int32) -> Int32
+
+pub fn quantize_mx_block(ArrayView[Float], format? : @fp.MxFormat) -> @fp.MxBlock raise @layout.Refused
 
 pub fn quantize_scalar(Double, TileDType) -> Double
 
@@ -38,9 +74,9 @@ pub fn quantize_tile(ArrayView[Double], TileDType) -> Array[Double]
 
 pub fn quantize_weight_blocks(ArrayView[Double], TileDType, group_size? : Int32) -> (Array[Double], Array[Double])
 
-pub fn reindex_reduce_spec(String, @arrange.Arrange, rows~ : Int32, cols~ : Int32, ElemOp, ReduceKind, staged? : Bool) -> KernelSpec raise Refused
+pub fn reindex_reduce_spec(String, @arrange.Arrange, rows~ : Int32, cols~ : Int32, ElemOp, ReduceKind, staged? : Bool) -> KernelSpec raise @layout.Refused
 
-pub fn reindex_spec(String, @arrange.Arrange, ElemOp, block? : Int32, staged? : Bool) -> KernelSpec raise Refused
+pub fn reindex_spec(String, @arrange.Arrange, ElemOp, block? : Int32, staged? : Bool) -> KernelSpec raise @layout.Refused
 
 pub fn rmsnorm_spec(String, rows~ : Int32, cols~ : Int32, eps? : Double, staged? : Bool) -> KernelSpec
 
@@ -48,21 +84,25 @@ pub fn rope_spec(String, seq_len~ : Int32, head_dim~ : Int32, theta? : Double, s
 
 pub fn softmax_spec(String, rows~ : Int32, cols~ : Int32, staged? : Bool) -> KernelSpec
 
+pub fn synthesize_swizzle(rows~ : Int32, cols~ : Int32, banks? : Int32, group_size? : Int32) -> @layout.Swizzle? raise @layout.Refused
+
 pub fn unpack_fp4_tile(BytesView, Int32) -> Array[Double]
 
 pub fn unpack_int4_tile(BytesView, Int32) -> Array[Double]
 
 // Errors
-pub(all) suberror Refused {
-  InvalidSpec(String)
-  UnsupportedOp(String)
-  BackendFailure(String)
-  OutOfBounds(String)
-  RaceDetected(String)
-  BarrierDeadlock(String)
-}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BlockPtr {
+  buffer : Int32
+  shape : (Int32, Int32)
+  strides : (Int32, Int32)
+  offsets : (Int32, Int32)
+  block_shape : (Int32, Int32)
+  order : (Int32, Int32)
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct BufferDesc {
   name : String
@@ -79,6 +119,23 @@ pub(all) enum ElemOp {
   Relu
   Scale(Double)
   Fma(Double, Double)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FusedPlan {
+  original_stages : Int32
+  fused_stages : Int32
+  program : TileProgram
+  rewrites_applied : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GraphOp {
+  MatMul(m~ : Int32, n~ : Int32, k~ : Int32)
+  Scale(Double)
+  AddBias
+  Relu
+  Transpose
 }
 
 pub(all) struct KernelSpec {
@@ -111,6 +168,15 @@ pub(all) enum ReduceKind {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) enum ScanOp {
+  Add
+  Mul
+  Max
+  Min
+  Affine
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct TileAttr {
   tier : String
   block : Array[Int32]
@@ -128,8 +194,14 @@ pub(all) enum TileDType {
   Fp4E2M1
   Int8
   Int4
+  MxFp8E4M3
+  MxFp8E5M2
+  MxFp6E3M2
+  MxFp4E2M1
+  MxInt8
 }
 pub fn TileDType::bits(Self) -> Int32
+pub fn TileDType::mx_format(Self) -> @fp.MxFormat?
 
 pub struct TileKernelGenerator {
 }
@@ -143,14 +215,55 @@ pub(all) enum TileOp {
   Conv2d(h~ : Int32, w~ : Int32, kh~ : Int32, kw~ : Int32, stride~ : Int32, pad~ : Int32)
   FlashAttn(seq_len~ : Int32, head_dim~ : Int32)
   FlashAttnEx(seq_len~ : Int32, head_dim~ : Int32, causal~ : Bool, q_heads~ : Int32, kv_heads~ : Int32, window~ : Int32)
+  FlashAttn3(seq_len~ : Int32, head_dim~ : Int32, causal~ : Bool, q_heads~ : Int32, kv_heads~ : Int32, window~ : Int32, alibi_slope~ : Double, page_size~ : Int32, paged_kv~ : Bool, fp8_scale~ : Double)
   Rope(seq_len~ : Int32, head_dim~ : Int32, theta~ : Double)
   Softmax(rows~ : Int32, cols~ : Int32)
   MatMulQuant(m~ : Int32, n~ : Int32, k~ : Int32, weight_dtype~ : TileDType, group_size~ : Int32)
   Reindex(out_len~ : Int32, index_map~ : Array[Int32], op~ : ElemOp)
   ReindexReduce(rows~ : Int32, cols~ : Int32, index_map~ : Array[Int32], op~ : ElemOp, reduce~ : ReduceKind)
+  AssocScan(rows~ : Int32, cols~ : Int32, scan_op~ : ScanOp)
+  ChunkSsm(seq_len~ : Int32, state_dim~ : Int32, chunk_size~ : Int32)
+  Program(TileProgram)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TileProgram {
+  name : String
+  num_inputs : Int32
+  out_len : Int32
+  block : (Int32, Int32)
+  num_stages : Int32
+  stmts : Array[TileStmt]
+}
+pub fn TileProgram::add_ptr(Self, Int32, BlockPtr) -> Self
+pub fn TileProgram::advance_ptr(Self, Int32, Int32, Int32) -> Self
+pub fn TileProgram::new(String, num_inputs~ : Int32, out_len~ : Int32, block? : (Int32, Int32), num_stages? : Int32) -> Self
+pub fn TileProgram::scf_for(Self, Int32, Array[TileStmt], num_stages? : Int32) -> Self
+pub fn TileProgram::tl_dot(Self, Int32, Int32, Int32, acc? : Int32) -> Self
+pub fn TileProgram::tl_elem(Self, Int32, ElemOp, Int32, rhs? : Int32) -> Self
+pub fn TileProgram::tl_load(Self, Int32, Int32, other? : Double) -> Self
+pub fn TileProgram::tl_reduce(Self, Int32, Int32, ReduceKind, axis? : Int32) -> Self
+pub fn TileProgram::tl_store(Self, Int32, Int32) -> Self
+pub fn TileProgram::tl_where(Self, Int32, Int32, Int32, Int32) -> Self
+pub fn TileProgram::to_spec(Self, Array[Int32], staged? : Bool, swizzle? : @layout.Swizzle) -> KernelSpec
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TileStmt {
+  MakeBlockPtr(id~ : Int32, ptr~ : BlockPtr)
+  AdvancePtr(ptr_id~ : Int32, dr~ : Int32, dc~ : Int32)
+  Load(dst~ : Int32, ptr_id~ : Int32, other~ : Double)
+  Store(ptr_id~ : Int32, src~ : Int32)
+  Dot(dst~ : Int32, lhs~ : Int32, rhs~ : Int32, acc~ : Int32)
+  Elem(dst~ : Int32, op~ : ElemOp, lhs~ : Int32, rhs~ : Int32)
+  Where(dst~ : Int32, cond~ : Int32, a~ : Int32, b~ : Int32)
+  Reduce(dst~ : Int32, src~ : Int32, kind~ : ReduceKind, axis~ : Int32)
+  ScfFor(trips~ : Int32, num_stages~ : Int32, body~ : Array[TileStmt])
 }
 
 // Type aliases
+pub using @layout {type Refused}
+
+pub using @layout {type TileConfig}
 
 // Traits
 pub(open) trait TileBackend {

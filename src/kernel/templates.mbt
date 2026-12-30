@@ -2,155 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// Errors raised by kernel specification, simulation, and execution backends.
-pub(all) suberror Refused {
-  InvalidSpec(String)
-  UnsupportedOp(String)
-  BackendFailure(String)
-  OutOfBounds(String)
-  RaceDetected(String)
-  BarrierDeadlock(String)
-}
-
-///|
-/// Memory hierarchy spaces for staged tile kernels.
-#derive(Eq, @debug.Debug)
-pub(all) enum MemorySpace {
-  Global
-  Shared
-  Fragment
-}
-
-///|
-/// Elementwise unary/binary operations.
-#derive(Eq, @debug.Debug)
-pub(all) enum ElemOp {
-  Add
-  Sub
-  Mul
-  Div
-  Relu
-  Scale(Double)
-  Fma(Double, Double)
-}
-
-///|
-/// Parallel reduction kinds.
-#derive(Eq, @debug.Debug)
-pub(all) enum ReduceKind {
-  Sum
-  Max
-  Min
-}
-
-///|
-/// Supported tile-level compute operators.
-#derive(Eq, @debug.Debug)
-pub(all) enum TileOp {
-  Elementwise(ElemOp)
-  Gemm(m~ : Int32, n~ : Int32, k~ : Int32)
-  RmsNorm(rows~ : Int32, cols~ : Int32, eps~ : Double)
-  Conv2d(
-    h~ : Int32,
-    w~ : Int32,
-    kh~ : Int32,
-    kw~ : Int32,
-    stride~ : Int32,
-    pad~ : Int32,
-  )
-  FlashAttn(seq_len~ : Int32, head_dim~ : Int32)
-  /// Extended FlashAttention with causal mask, grouped-query attention (GQA), and sliding window.
-  FlashAttnEx(
-    seq_len~ : Int32,
-    head_dim~ : Int32,
-    causal~ : Bool,
-    q_heads~ : Int32,
-    kv_heads~ : Int32,
-    window~ : Int32,
-  )
-  /// Rotary position embedding applied to `(2k, 2k+1)` pairs along `head_dim`.
-  Rope(seq_len~ : Int32, head_dim~ : Int32, theta~ : Double)
-  /// Numerically stable row-wise softmax over `rows × cols`.
-  Softmax(rows~ : Int32, cols~ : Int32)
-  /// Dequantization-fused GEMM with group-wise quantized weights (`Int4`/`Int8`/`Fp4`/`Fp8`).
-  MatMulQuant(
-    m~ : Int32,
-    n~ : Int32,
-    k~ : Int32,
-    weight_dtype~ : TileDType,
-    group_size~ : Int32,
-  )
-  /// Fused gather-via-`index_map` and elementwise map without intermediate buffers.
-  Reindex(out_len~ : Int32, index_map~ : Array[Int32], op~ : ElemOp)
-  /// Fused gather-via-`index_map`, elementwise map, and row-wise reduction.
-  ReindexReduce(
-    rows~ : Int32,
-    cols~ : Int32,
-    index_map~ : Array[Int32],
-    op~ : ElemOp,
-    reduce~ : ReduceKind,
-  )
-}
-
-///|
-/// Three-tier progressive kernel abstraction.
-pub(all) enum KernelTier {
-  Auto(block~ : Array[Int32])
-  Staged(
-    block~ : Array[Int32],
-    stages~ : Int32,
-    shared_bytes~ : Int32,
-    swizzle~ : @layout.Swizzle?,
-  )
-  Raw(wgsl~ : String, entry~ : String, workgroup~ : (Int32, Int32, Int32))
-}
-
-///|
-/// Input/output buffer descriptor for a kernel specification.
-#derive(Eq, @debug.Debug)
-pub(all) struct BufferDesc {
-  name : String
-  len : Int32
-  read_only : Bool
-}
-
-///|
-/// Complete portable specification of a tile kernel.
-pub(all) struct KernelSpec {
-  name : String
-  tier : KernelTier
-  op : TileOp
-  inputs : Array[BufferDesc]
-  outputs : Array[BufferDesc]
-  workgroup : (Int32, Int32, Int32)
-}
-
-///|
-/// Open backend contract for executing tile kernels across accelerators.
-pub(open) trait TileBackend {
-  fn name(Self) -> String
-  fn execute(Self, KernelSpec, Array[Array[Double]]) -> Array[Array[Double]] raise
-}
-
-///|
-/// Parsed `#tile.kernel(...)` annotation metadata.
-#derive(Eq, @debug.Debug)
-pub(all) struct TileAttr {
-  tier : String
-  block : Array[Int32]
-  stages : Int32
-}
-
-///|
-fn ceil_div(a : Int32, b : Int32) -> Int32 {
-  if b <= 0 || a <= 0 {
-    1
-  } else {
-    (a + b - 1) / b
-  }
-}
-
-///|
 /// Construct an elementwise kernel specification.
 pub fn elementwise_spec(
   name : String,
@@ -284,8 +135,7 @@ pub fn conv2d_spec(
 ///|
 /// Construct a FlashAttention (`softmax(Q * K^T / sqrt(d)) * V`) kernel specification.
 /// Emits `FlashAttn` when all extended flags are defaults, otherwise emits
-/// `FlashAttnEx` with causal masking, grouped-query heads (`q_heads` / `kv_heads`),
-/// and optional sliding-window restriction.
+/// `FlashAttnEx` with causal masking, grouped-query heads, and optional sliding window.
 pub fn flash_attn_spec(
   name : String,
   seq_len~ : Int32,
@@ -325,6 +175,76 @@ pub fn flash_attn_spec(
       { name: "k", len: kvh * seq_len * head_dim, read_only: true, },
       { name: "v", len: kvh * seq_len * head_dim, read_only: true, },
     ],
+    outputs: [{ name: "out", len: qh * seq_len * head_dim, read_only: false, }],
+    workgroup: (block_s, 1, 1),
+  }
+}
+
+///|
+/// Construct a FlashAttention-3 specification with online rescaling softmax,
+/// causal masking, sliding window, GQA/MQA, ALiBi slope, optional `PagedKv`
+/// physical block table indirect addressing, and FP8 block scaling.
+///
+/// When `paged_kv` is `true`, a 4th input buffer `"page_table"` of length
+/// `ceil_div(seq_len, page_size)` maps logical KV block index to physical block index.
+pub fn flash_attn3_spec(
+  name : String,
+  seq_len~ : Int32,
+  head_dim~ : Int32,
+  causal~ : Bool = false,
+  q_heads~ : Int32 = 1,
+  kv_heads~ : Int32 = 1,
+  window~ : Int32 = 0,
+  alibi_slope~ : Double = 0.0,
+  page_size~ : Int32 = 16,
+  paged_kv~ : Bool = false,
+  fp8_scale~ : Double = 1.0,
+  staged~ : Bool = true,
+) -> KernelSpec {
+  let wg = ceil_div(seq_len, 1)
+  let block_s = if wg < 16 { wg } else { 16 }
+  let qh = if q_heads < 1 { 1 } else { q_heads }
+  let kvh = if kv_heads < 1 { 1 } else { kv_heads }
+  let ps = if page_size < 1 { 16 } else { page_size }
+  let sc = if fp8_scale <= 0.0 { 1.0 } else { fp8_scale }
+  let inputs : Array[BufferDesc] = [
+    { name: "q", len: qh * seq_len * head_dim, read_only: true, },
+    { name: "k", len: kvh * seq_len * head_dim, read_only: true, },
+    { name: "v", len: kvh * seq_len * head_dim, read_only: true, },
+  ]
+  if paged_kv {
+    inputs.push({
+      name: "page_table",
+      len: ceil_div(seq_len, ps),
+      read_only: true,
+    })
+  }
+  let tier = if staged {
+    Staged(
+      block=[block_s, head_dim],
+      stages=2,
+      shared_bytes=block_s * head_dim * 8,
+      swizzle=None,
+    )
+  } else {
+    Auto(block=[block_s, head_dim])
+  }
+  {
+    name,
+    tier,
+    op: FlashAttn3(
+      seq_len~,
+      head_dim~,
+      causal~,
+      q_heads=qh,
+      kv_heads=kvh,
+      window~,
+      alibi_slope~,
+      page_size=ps,
+      paged_kv~,
+      fp8_scale=sc,
+    ),
+    inputs,
     outputs: [{ name: "out", len: qh * seq_len * head_dim, read_only: false, }],
     workgroup: (block_s, 1, 1),
   }
@@ -392,80 +312,4 @@ pub fn softmax_spec(
     outputs: [{ name: "out", len, read_only: false, }],
     workgroup: (wg, 1, 1),
   }
-}
-
-///|
-/// Parse a `#tile.kernel(...)` annotation string.
-pub fn parse_tile_attr(source : String) -> TileAttr raise Refused {
-  let trimmed = source.trim()
-  if !trimmed.has_prefix("#tile.kernel(") || !trimmed.has_suffix(")") {
-    raise Refused::InvalidSpec(
-      "expected `#tile.kernel(...)` annotation, got: " + trimmed.to_owned(),
-    )
-  }
-  let inner = trimmed[13:trimmed.length() - 1].to_owned()
-  let mut tier = "auto"
-  let block : Array[Int32] = []
-  let mut stages : Int32 = 1
-
-  // Parse top-level comma-separated `key=value` pairs (respecting `[...]`).
-  let parts : Array[String] = []
-  let cur = StringBuilder()
-  let mut depth = 0
-  for ch in inner {
-    if ch == '[' {
-      depth = depth + 1
-      cur.write_char(ch)
-    } else if ch == ']' {
-      depth = depth - 1
-      cur.write_char(ch)
-    } else if ch == ',' && depth == 0 {
-      parts.push(cur.to_string().trim().to_owned())
-      cur.reset()
-    } else {
-      cur.write_char(ch)
-    }
-  }
-  let tail = cur.to_string().trim().to_owned()
-  if !tail.is_empty() {
-    parts.push(tail)
-  }
-
-  for part in parts {
-    match part.find("=") {
-      None =>
-        raise Refused::InvalidSpec(
-          "expected key=value in #tile.kernel: " + part,
-        )
-      Some(eq) => {
-        let key = part[:eq].trim().to_owned()
-        let val = part[eq + 1:].trim().to_owned()
-        if key == "tier" {
-          tier = val.trim(chars="\"").to_owned()
-        } else if key == "stages" {
-          stages = @string.parse_int(val) catch {
-            _ => raise Refused::InvalidSpec("invalid stages: " + val)
-          }
-        } else if key == "block" {
-          if !val.has_prefix("[") || !val.has_suffix("]") {
-            raise Refused::InvalidSpec("invalid block list: " + val)
-          }
-          let items = val[1:val.length() - 1].to_owned()
-          for item in items.split(",") {
-            let t = item.trim().to_owned()
-            if !t.is_empty() {
-              let n = @string.parse_int(t) catch {
-                _ => raise Refused::InvalidSpec("invalid block dim: " + t)
-              }
-              block.push(n)
-            }
-          }
-        }
-      }
-    }
-  }
-  if block.is_empty() {
-    block.push(16)
-  }
-  { tier, block, stages, }
 }

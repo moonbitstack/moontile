@@ -259,43 +259,6 @@ pub fn Layout::divide(
 }
 
 ///|
-/// Errors from layout algebra, symbolic dimensions, and SMT verification.
-pub(all) suberror Refused {
-  RankMismatch(want~ : Int32, got~ : Int32)
-  IndexOutOfRange(index~ : Int32, size~ : Int32)
-  NotDivisible(tile~ : Int32, size~ : Int32)
-  EmptyLayout
-  UnknownParam(name~ : String)
-  SmtError(reason~ : String)
-}
-
-///|
-/// One line naming what the layout algebra refused.
-pub fn Refused::message(self : Refused) -> String {
-  match self {
-    RankMismatch(want~, got~) =>
-      "a coordinate of " +
-      got.to_string() +
-      " entries for " +
-      want.to_string() +
-      " modes"
-    IndexOutOfRange(index~, size~) =>
-      "index " +
-      index.to_string() +
-      " is outside a layout of " +
-      size.to_string()
-    NotDivisible(tile~, size~) =>
-      "a size of " +
-      size.to_string() +
-      " does not split into tiles of " +
-      tile.to_string()
-    EmptyLayout => "the layout has no modes"
-    UnknownParam(name~) => "unknown symbolic dimension parameter: " + name
-    SmtError(reason~) => "SMT verification failed: " + reason
-  }
-}
-
-///|
 pub impl @debug.Debug for Layout with fn to_repr(self) {
   @debug.Repr::literal(describe(self))
 }
