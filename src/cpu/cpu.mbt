@@ -16,7 +16,8 @@ pub fn CpuBackend::new(threads~ : Int32 = 4) -> CpuBackend {
 
 ///|
 /// Execute `spec` on the CPU backend directly over `moonvec.NDArray` buffers.
-/// Preserves `@moonvec.F32` inputs through the dedicated `execute_f32` fast path.
+/// Contiguous `@moonvec.F32` `Gemm` runs directly over `@slice.MutByteSlice`
+/// with zero `Array[Double]` or `Array[Float]` staging allocations.
 pub fn CpuBackend::execute_nd(
   self : CpuBackend,
   spec : @kernel.KernelSpec,
@@ -24,6 +25,22 @@ pub fn CpuBackend::execute_nd(
 ) -> Array[@moonvec.NDArray] raise {
   let is_f32 = !inputs.is_empty() && inputs[0].dtype() == @moonvec.F32
   if is_f32 {
+    match spec.op {
+      Gemm(m~, n~, k~) =>
+        if inputs.length() == 2 &&
+          inputs[0].is_contiguous() &&
+          inputs[1].is_contiguous() &&
+          inputs[1].dtype() == @moonvec.F32 {
+          let a_slice = inputs[0].as_mut_byte_slice()
+          let b_slice = inputs[1].as_mut_byte_slice()
+          let c_slice = @slice.MutByteSlice::alloc(m * n * 4)
+          gemm_f32_slices(self, a_slice, b_slice, c_slice, m, n, k)
+          return [
+            @moonvec.from_mut_byte_slice(c_slice, [m, n], dtype=@moonvec.F32),
+          ]
+        }
+      _ => ()
+    }
     let f_in : Array[Array[Float]] = []
     for nd in inputs {
       f_in.push(nd.to_doubles().map(fn(v) { Float::from_double(v) }))

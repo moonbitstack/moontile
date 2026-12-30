@@ -86,7 +86,11 @@ pub fn softmax_spec(String, rows~ : Int32, cols~ : Int32, staged? : Bool) -> Ker
 
 pub fn synthesize_swizzle(rows~ : Int32, cols~ : Int32, banks? : Int32, group_size? : Int32) -> @layout.Swizzle? raise @layout.Refused
 
+pub fn unpack_fp4_into(@slice.MutByteSlice, Int32, Array[Double]) -> Int32 raise @layout.Refused
+
 pub fn unpack_fp4_tile(BytesView, Int32) -> Array[Double]
+
+pub fn unpack_int4_into(@slice.MutByteSlice, Int32, Array[Double]) -> Int32 raise @layout.Refused
 
 pub fn unpack_int4_tile(BytesView, Int32) -> Array[Double]
 

@@ -45,6 +45,10 @@ fn build_gemm_module(
     Staged(..) => true
     _ => false
   }
+  let swizzle_opt = match tier {
+    Staged(swizzle~, ..) => swizzle
+    _ => None
+  }
   let tile_k = if k < 16 { if k < 1 { 1 } else { k } } else { 16 }
   let smem_a = if is_staged {
     let arr_ty = mb.ty_array(f32_ty, count=wg_y * tile_k, stride=4)
@@ -79,18 +83,46 @@ fn build_gemm_module(
             b.const_u32(wg_x.reinterpret_as_uint()),
           )
           let tk_u = b.const_u32(tile_k.reinterpret_as_uint())
-          let s_idx = b.binary(
+          let raw_idx = b.binary(
             @moonnaga.Add,
             b.binary(@moonnaga.Multiply, tid_y, tk_u),
             tid_x,
           )
-          b.if_then(b.binary(@moonnaga.Less, tid_x, tk_u), fn(sb) {
-            let g_idx = sb.binary(@moonnaga.Add, row_off, tid_x)
-            sb.if_then(sb.binary(@moonnaga.Less, tid_x, k_u), fn(lb) {
-              let v = lb.load(lb.access(lb.global_ptr(buf_a), g_idx))
-              lb.store(lb.access(lb.global_ptr(sa), s_idx), v)
-            })
-          })
+          let s_idx = match swizzle_opt {
+            Some(sw) if sw.bits > 0 => {
+              let mask = ((1 << sw.bits) - 1).reinterpret_as_uint()
+              let shift = (sw.base + sw.shift).reinterpret_as_uint()
+              let base_u = sw.base.reinterpret_as_uint()
+              let hi = b.binary(
+                @moonnaga.And,
+                b.binary(@moonnaga.ShiftRight, raw_idx, b.const_u32(shift)),
+                b.const_u32(mask),
+              )
+              let xor_mask = b.binary(
+                @moonnaga.ShiftLeft,
+                hi,
+                b.const_u32(base_u),
+              )
+              b.binary(@moonnaga.ExclusiveOr, raw_idx, xor_mask)
+            }
+            _ => raw_idx
+          }
+          let smem_len = b.const_u32((wg_y * tile_k).reinterpret_as_uint())
+          let s_ok = b.binary(@moonnaga.Less, s_idx, smem_len)
+          b.if_then(
+            b.binary(
+              @moonnaga.LogicalAnd,
+              b.binary(@moonnaga.Less, tid_x, tk_u),
+              s_ok,
+            ),
+            fn(sb) {
+              let g_idx = sb.binary(@moonnaga.Add, row_off, tid_x)
+              sb.if_then(sb.binary(@moonnaga.Less, tid_x, k_u), fn(lb) {
+                let v = lb.load(lb.access(lb.global_ptr(buf_a), g_idx))
+                lb.store(lb.access(lb.global_ptr(sa), s_idx), v)
+              })
+            },
+          )
         })
         fb.workgroup_barrier()
       }

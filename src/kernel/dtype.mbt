@@ -199,6 +199,79 @@ pub fn pack_int4_into(
 }
 
 ///|
+/// Unpack `count` `Fp4E2M1` scalars directly from a `@slice.MutByteSlice`
+/// without allocating an intermediate `Bytes` buffer.
+pub fn unpack_fp4_into(
+  src : @slice.MutByteSlice,
+  count : Int32,
+  dst : Array[Double],
+) -> Int32 raise Refused {
+  let n = if count < 0 { 0 } else { count }
+  let needed = (n + 1) / 2
+  if src.length() < needed {
+    raise Refused::OutOfBounds(
+      "unpack_fp4_into src len \{src.length()} < \{needed}",
+    )
+  }
+  let mut written = 0
+  let mut byte_idx = 0
+  while written < n {
+    let b = src.get_u8(byte_idx) catch {
+      _ =>
+        raise Refused::OutOfBounds("unpack_fp4_into read failed at \{byte_idx}")
+    }
+    let (lo, hi) = @fp.Fp4E2M1::unpack_pair(b.to_byte())
+    dst.push(lo.to_f64())
+    written = written + 1
+    if written < n {
+      dst.push(hi.to_f64())
+      written = written + 1
+    }
+    byte_idx = byte_idx + 1
+  }
+  written
+}
+
+///|
+/// Unpack `count` signed symmetric 4-bit integers (`[-8, 7]`) directly from a
+/// `@slice.MutByteSlice` without allocating an intermediate `Bytes` buffer.
+pub fn unpack_int4_into(
+  src : @slice.MutByteSlice,
+  count : Int32,
+  dst : Array[Double],
+) -> Int32 raise Refused {
+  let n = if count < 0 { 0 } else { count }
+  let needed = (n + 1) / 2
+  if src.length() < needed {
+    raise Refused::OutOfBounds(
+      "unpack_int4_into src len \{src.length()} < \{needed}",
+    )
+  }
+  let mut written = 0
+  let mut byte_idx = 0
+  while written < n {
+    let b = src.get_u8(byte_idx) catch {
+      _ =>
+        raise Refused::OutOfBounds(
+          "unpack_int4_into read failed at \{byte_idx}",
+        )
+    }
+    let lo_raw = b & 0x0F
+    let lo = if lo_raw >= 8 { lo_raw - 16 } else { lo_raw }
+    dst.push(lo.to_double())
+    written = written + 1
+    if written < n {
+      let hi_raw = (b >> 4) & 0x0F
+      let hi = if hi_raw >= 8 { hi_raw - 16 } else { hi_raw }
+      dst.push(hi.to_double())
+      written = written + 1
+    }
+    byte_idx = byte_idx + 1
+  }
+  written
+}
+
+///|
 /// Quantize a 32-element `Float` vector into an OCP Microscaling `@fp.MxBlock`.
 pub fn quantize_mx_block(
   values : ArrayView[Float],

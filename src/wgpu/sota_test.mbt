@@ -54,9 +54,20 @@ test "wgpu prune_candidates respects TileConfig limits" {
 
 ///|
 test "wgpu emit_naga validates all ops without string WGSL templates" {
+  let swz = @kernel.synthesize_swizzle(rows=8, cols=8)
   let ops : Array[@kernel.KernelSpec] = [
     @kernel.elementwise_spec("ew", @kernel.ElemOp::Relu, 16),
     @kernel.gemm_spec("mm64", m=8, n=8, k=40, block_m=8, block_n=8, staged=true),
+    @kernel.gemm_spec(
+      "mm_swz",
+      m=8,
+      n=8,
+      k=8,
+      block_m=8,
+      block_n=8,
+      staged=true,
+      swizzle?=swz,
+    ),
     @kernel.rmsnorm_spec("rn", rows=2, cols=8),
     @kernel.softmax_spec("sm", rows=2, cols=8),
     @kernel.rope_spec("rp", seq_len=4, head_dim=8),
@@ -70,11 +81,83 @@ test "wgpu emit_naga validates all ops without string WGSL templates" {
       q_heads=2,
       kv_heads=1,
     ),
+    @kernel.flash_attn3_spec(
+      "fa3_paged",
+      seq_len=4,
+      head_dim=4,
+      causal=true,
+      q_heads=2,
+      kv_heads=1,
+      window=2,
+      alibi_slope=0.125,
+      page_size=2,
+      paged_kv=true,
+      fp8_scale=0.5,
+    ),
     @kernel.assoc_scan_spec("sc", rows=2, cols=8),
+    @kernel.assoc_scan_spec(
+      "sc_aff",
+      rows=2,
+      cols=8,
+      scan_op=@kernel.ScanOp::Affine,
+    ),
     @kernel.chunk_ssm_spec("ssm", seq_len=8, state_dim=4, chunk_size=4),
+    @kernel.TileProgram::new("tp", num_inputs=2, out_len=16, block=(4, 4))
+    .add_ptr(
+      0,
+      @kernel.make_block_ptr(
+        0,
+        shape=(4, 4),
+        strides=(4, 1),
+        block_shape=(4, 4),
+      ),
+    )
+    .add_ptr(
+      1,
+      @kernel.make_block_ptr(
+        1,
+        shape=(4, 4),
+        strides=(4, 1),
+        block_shape=(4, 4),
+      ),
+    )
+    .add_ptr(
+      2,
+      @kernel.make_block_ptr(
+        0,
+        shape=(4, 4),
+        strides=(4, 1),
+        block_shape=(4, 4),
+      ),
+    )
+    .tl_load(0, 0)
+    .tl_load(1, 1)
+    .tl_dot(2, 0, 1)
+    .tl_elem(3, @kernel.ElemOp::Relu, 2)
+    .tl_store(2, 3)
+    .to_spec([16, 16]),
   ]
   for spec in ops {
     let wgsl = @wgpu.emit_wgsl(spec)
     assert_true(wgsl.contains("@compute"))
   }
+  let fa3_wgsl = @wgpu.emit_wgsl(
+    @kernel.flash_attn3_spec(
+      "fa3_check",
+      seq_len=4,
+      head_dim=4,
+      causal=true,
+      q_heads=2,
+      kv_heads=1,
+      window=2,
+      alibi_slope=0.125,
+      page_size=2,
+      paged_kv=true,
+    ),
+  )
+  assert_true(fa3_wgsl.contains("buf_pt"))
+  let ssm_wgsl = @wgpu.emit_wgsl(
+    @kernel.chunk_ssm_spec("ssm_check", seq_len=8, state_dim=4, chunk_size=4),
+  )
+  assert_true(ssm_wgsl.contains("buf_bx"))
 }

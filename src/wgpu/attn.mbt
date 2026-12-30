@@ -2,8 +2,106 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+/// Emit dot product `q[h, i, :] . k[kv_h, phys_j, :] * scale + alibi_bias`.
+fn emit_attn_score(
+  ib : @build.FunctionBuilder,
+  u32_ty : @moonnaga.Handle,
+  f32_ty : @moonnaga.Handle,
+  buf_q : @moonnaga.Handle,
+  buf_k : @moonnaga.Handle,
+  q_base : @moonnaga.Handle,
+  kv_base : @moonnaga.Handle,
+  i : @moonnaga.Handle,
+  j : @moonnaga.Handle,
+  d_u : @moonnaga.Handle,
+  inv_d : @moonnaga.Handle,
+  alibi_slope : Double,
+  dot_name : String,
+  idx_name : String,
+) -> @moonnaga.Handle {
+  let dot = ib.local_var(dot_name, f32_ty, init=ib.const_f32(0.0F))
+  let d_var = ib.local_var(idx_name, u32_ty, init=ib.const_u32(0U))
+  let end_d = ib.binary(@moonnaga.GreaterEqual, ib.load(d_var), d_u)
+  ib.loop_body(
+    fn(db) {
+      let d = db.load(d_var)
+      db.if_then(db.binary(@moonnaga.Less, d, d_u), fn(eb) {
+        let qi = eb.binary(
+          @moonnaga.Add,
+          q_base,
+          eb.binary(@moonnaga.Add, eb.binary(@moonnaga.Multiply, i, d_u), d),
+        )
+        let ki = eb.binary(
+          @moonnaga.Add,
+          kv_base,
+          eb.binary(@moonnaga.Add, eb.binary(@moonnaga.Multiply, j, d_u), d),
+        )
+        let p = eb.binary(
+          @moonnaga.Multiply,
+          eb.load(eb.access(eb.global_ptr(buf_q), qi)),
+          eb.load(eb.access(eb.global_ptr(buf_k), ki)),
+        )
+        eb.store(dot, eb.binary(@moonnaga.Add, eb.load(dot), p))
+      })
+    },
+    continuing_fn=fn(cb) {
+      cb.store(
+        d_var,
+        cb.binary(@moonnaga.Add, cb.load(d_var), cb.const_u32(1U)),
+      )
+    },
+    break_if=end_d,
+  )
+  let scaled = ib.binary(@moonnaga.Multiply, ib.load(dot), inv_d)
+  if alibi_slope != 0.0 {
+    let dist = ib.select(
+      ib.binary(@moonnaga.GreaterEqual, i, j),
+      ib.binary(@moonnaga.Subtract, i, j),
+      ib.binary(@moonnaga.Subtract, j, i),
+    )
+    let bias = ib.binary(
+      @moonnaga.Multiply,
+      ib.const_f32(Float::from_double(-alibi_slope)),
+      ib.cast(dist, @moonnaga.scalar_f32),
+    )
+    ib.binary(@moonnaga.Add, scaled, bias)
+  } else {
+    scaled
+  }
+}
+
+///|
+/// Emit boundary mask check for optional causal and local sliding window attention.
+fn emit_attn_mask(
+  lb : @build.FunctionBuilder,
+  i : @moonnaga.Handle,
+  j : @moonnaga.Handle,
+  s_u : @moonnaga.Handle,
+  causal : Bool,
+  window : Int32,
+) -> @moonnaga.Handle {
+  let allow = if causal {
+    lb.binary(@moonnaga.LessEqual, j, i)
+  } else {
+    lb.binary(@moonnaga.Less, j, s_u)
+  }
+  if window > 0 {
+    let w_u = lb.const_u32(window.reinterpret_as_uint())
+    let diff = lb.select(
+      lb.binary(@moonnaga.GreaterEqual, i, j),
+      lb.binary(@moonnaga.Subtract, i, j),
+      lb.binary(@moonnaga.Subtract, j, i),
+    )
+    lb.binary(@moonnaga.LogicalAnd, allow, lb.binary(@moonnaga.Less, diff, w_u))
+  } else {
+    allow
+  }
+}
+
+///|
 /// Typed `@moonnaga/build` AST generator for FlashAttention / FlashAttention-3
-/// online rescaling softmax with optional causal mask, GQA/MQA, and sliding window.
+/// online rescaling softmax with optional causal mask, GQA/MQA, sliding window,
+/// ALiBi slope, FP8 scaling, and `PagedKv` indirect page table lookup.
 fn build_flash_attn_module(
   seq_len : Int32,
   head_dim : Int32,
@@ -12,6 +110,10 @@ fn build_flash_attn_module(
   kv_heads : Int32,
   window : Int32,
   wg_x : Int32,
+  alibi_slope~ : Double = 0.0,
+  page_size~ : Int32 = 16,
+  paged_kv~ : Bool = false,
+  fp8_scale~ : Double = 1.0,
 ) -> @moonnaga.Module {
   let mb = @build.ModuleBuilder::new()
   let f32_ty = mb.ty_f32()
@@ -41,16 +143,31 @@ fn build_flash_attn_module(
     stride=4,
     read_only=true,
   )
+  let buf_pt = if paged_kv {
+    Some(
+      mb.add_storage_buffer(
+        "buf_pt",
+        group=0,
+        binding=3,
+        elem_ty=f32_ty,
+        stride=4,
+        read_only=true,
+      ),
+    )
+  } else {
+    None
+  }
   let buf_out = mb.add_storage_buffer(
     "buf_out",
     group=0,
-    binding=3,
+    binding=if paged_kv { 4 } else { 3 },
     elem_ty=f32_ty,
     stride=4,
     read_only=false,
   )
   let total_rows = q_heads * seq_len
-  let scale_val = Float::from_double(1.0 / head_dim.to_double().sqrt())
+  let ps = if page_size < 1 { 16 } else { page_size }
+  let scale_val = Float::from_double(fp8_scale / head_dim.to_double().sqrt())
   mb.add_compute_entry("main", (wg_x, 1, 1), fn(fb) {
     let gid = fb.add_builtin_arg("gid", uvec3_ty, @moonnaga.GlobalInvocationId)
     let row = fb.access_index(gid, 0)
@@ -65,6 +182,7 @@ fn build_flash_attn_module(
         let d_u = b.const_u32(head_dim.reinterpret_as_uint())
         let qh_u = b.const_u32(q_heads.reinterpret_as_uint())
         let kvh_u = b.const_u32(kv_heads.reinterpret_as_uint())
+        let ps_u = b.const_u32(ps.reinterpret_as_uint())
         let h = b.binary(@moonnaga.Divide, row, s_u)
         let i = b.binary(@moonnaga.Modulo, row, s_u)
         let kv_h = b.binary(
@@ -83,6 +201,24 @@ fn build_flash_attn_module(
           b.binary(@moonnaga.Multiply, s_u, d_u),
         )
         let inv_d = b.const_f32(scale_val)
+        let resolve_j = fn(rb : @build.FunctionBuilder, j : @moonnaga.Handle) {
+          match buf_pt {
+            Some(pt) => {
+              let blk = rb.binary(@moonnaga.Divide, j, ps_u)
+              let off = rb.binary(@moonnaga.Modulo, j, ps_u)
+              let pb = rb.cast(
+                rb.load(rb.access(rb.global_ptr(pt), blk)),
+                @moonnaga.scalar_u32,
+              )
+              rb.binary(
+                @moonnaga.Add,
+                rb.binary(@moonnaga.Multiply, pb, ps_u),
+                off,
+              )
+            }
+            None => j
+          }
+        }
         let m_var = b.local_var("m", f32_ty, init=b.const_f32(-1.0e30F))
         let l_var = b.local_var("l", f32_ty, init=b.const_f32(0.0F))
         let j1 = b.local_var("j1", u32_ty, init=b.const_u32(0U))
@@ -90,69 +226,12 @@ fn build_flash_attn_module(
         b.loop_body(
           fn(lb) {
             let j = lb.load(j1)
-            let allow = if causal {
-              lb.binary(@moonnaga.LessEqual, j, i)
-            } else {
-              lb.binary(@moonnaga.Less, j, s_u)
-            }
-            let allow2 = if window > 0 {
-              let w_u = lb.const_u32(window.reinterpret_as_uint())
-              let diff = lb.select(
-                lb.binary(@moonnaga.GreaterEqual, i, j),
-                lb.binary(@moonnaga.Subtract, i, j),
-                lb.binary(@moonnaga.Subtract, j, i),
+            lb.if_then(emit_attn_mask(lb, i, j, s_u, causal, window), fn(ib) {
+              let pj = resolve_j(ib, j)
+              let s = emit_attn_score(
+                ib, u32_ty, f32_ty, buf_q, buf_k, q_base, kv_base, i, pj, d_u, inv_d,
+                alibi_slope, "dot1", "d1",
               )
-              lb.binary(
-                @moonnaga.LogicalAnd,
-                allow,
-                lb.binary(@moonnaga.Less, diff, w_u),
-              )
-            } else {
-              allow
-            }
-            lb.if_then(allow2, fn(ib) {
-              let dot = ib.local_var("dot", f32_ty, init=ib.const_f32(0.0F))
-              let d1 = ib.local_var("d1", u32_ty, init=ib.const_u32(0U))
-              let end_d1 = ib.binary(@moonnaga.GreaterEqual, ib.load(d1), d_u)
-              ib.loop_body(
-                fn(db) {
-                  let d = db.load(d1)
-                  db.if_then(db.binary(@moonnaga.Less, d, d_u), fn(eb) {
-                    let qi = eb.binary(
-                      @moonnaga.Add,
-                      q_base,
-                      eb.binary(
-                        @moonnaga.Add,
-                        eb.binary(@moonnaga.Multiply, i, d_u),
-                        d,
-                      ),
-                    )
-                    let ki = eb.binary(
-                      @moonnaga.Add,
-                      kv_base,
-                      eb.binary(
-                        @moonnaga.Add,
-                        eb.binary(@moonnaga.Multiply, j, d_u),
-                        d,
-                      ),
-                    )
-                    let p = eb.binary(
-                      @moonnaga.Multiply,
-                      eb.load(eb.access(eb.global_ptr(buf_q), qi)),
-                      eb.load(eb.access(eb.global_ptr(buf_k), ki)),
-                    )
-                    eb.store(dot, eb.binary(@moonnaga.Add, eb.load(dot), p))
-                  })
-                },
-                continuing_fn=fn(cb) {
-                  cb.store(
-                    d1,
-                    cb.binary(@moonnaga.Add, cb.load(d1), cb.const_u32(1U)),
-                  )
-                },
-                break_if=end_d1,
-              )
-              let s = ib.binary(@moonnaga.Multiply, ib.load(dot), inv_d)
               let old_m = ib.load(m_var)
               let nm = ib.math(@moonnaga.Max, old_m, arg1=s)
               let alpha = ib.math(
@@ -199,27 +278,25 @@ fn build_flash_attn_module(
               ib.loop_body(
                 fn(jb) {
                   let j = jb.load(j2)
-                  let allow = if causal {
-                    jb.binary(@moonnaga.LessEqual, j, i)
-                  } else {
-                    jb.binary(@moonnaga.Less, j, s_u)
-                  }
-                  jb.if_then(allow, fn(eb) {
+                  jb.if_then(emit_attn_mask(jb, i, j, s_u, causal, window), fn(
+                    eb,
+                  ) {
+                    let pj = resolve_j(eb, j)
+                    let s = emit_attn_score(
+                      eb, u32_ty, f32_ty, buf_q, buf_k, q_base, kv_base, i, pj, d_u,
+                      inv_d, alibi_slope, "dot2", "d3",
+                    )
+                    let w = eb.math(
+                      @moonnaga.Exp,
+                      eb.binary(@moonnaga.Subtract, s, eb.load(m_var)),
+                    )
                     let vi = eb.binary(
                       @moonnaga.Add,
                       kv_base,
                       eb.binary(
                         @moonnaga.Add,
-                        eb.binary(@moonnaga.Multiply, j, d_u),
+                        eb.binary(@moonnaga.Multiply, pj, d_u),
                         d,
-                      ),
-                    )
-                    let w = eb.math(
-                      @moonnaga.Exp,
-                      eb.binary(
-                        @moonnaga.Subtract,
-                        eb.const_f32(0.0F),
-                        eb.load(m_var),
                       ),
                     )
                     eb.store(
@@ -263,70 +340,6 @@ fn build_flash_attn_module(
             )
           },
           break_if=end_d2,
-        )
-      },
-    )
-    fb.return_void()
-  })
-  mb.finish()
-}
-
-///|
-/// Typed `@moonnaga/build` AST generator for row-wise associative prefix scan.
-fn build_scan_module(
-  rows : Int32,
-  cols : Int32,
-  wg_x : Int32,
-) -> @moonnaga.Module {
-  let mb = @build.ModuleBuilder::new()
-  let f32_ty = mb.ty_f32()
-  let u32_ty = mb.ty_u32()
-  let uvec3_ty = mb.ty_vec(@moonnaga.Tri, @moonnaga.scalar_u32)
-  let buf_x = mb.add_storage_buffer(
-    "buf_x",
-    group=0,
-    binding=0,
-    elem_ty=f32_ty,
-    stride=4,
-    read_only=true,
-  )
-  let buf_out = mb.add_storage_buffer(
-    "buf_out",
-    group=0,
-    binding=1,
-    elem_ty=f32_ty,
-    stride=4,
-    read_only=false,
-  )
-  mb.add_compute_entry("main", (wg_x, 1, 1), fn(fb) {
-    let gid = fb.add_builtin_arg("gid", uvec3_ty, @moonnaga.GlobalInvocationId)
-    let r = fb.access_index(gid, 0)
-    fb.if_then(
-      fb.binary(@moonnaga.Less, r, fb.const_u32(rows.reinterpret_as_uint())),
-      fn(b) {
-        let c_u = b.const_u32(cols.reinterpret_as_uint())
-        let base = b.binary(@moonnaga.Multiply, r, c_u)
-        let acc = b.local_var("acc", f32_ty, init=b.const_f32(0.0F))
-        let ci = b.local_var("c", u32_ty, init=b.const_u32(0U))
-        let end_c = b.binary(@moonnaga.GreaterEqual, b.load(ci), c_u)
-        b.loop_body(
-          fn(lb) {
-            let c = lb.load(ci)
-            lb.if_then(lb.binary(@moonnaga.Less, c, c_u), fn(ib) {
-              let idx = ib.binary(@moonnaga.Add, base, c)
-              let v = ib.load(ib.access(ib.global_ptr(buf_x), idx))
-              let next = ib.binary(@moonnaga.Add, ib.load(acc), v)
-              ib.store(acc, next)
-              ib.store(ib.access(ib.global_ptr(buf_out), idx), next)
-            })
-          },
-          continuing_fn=fn(cb) {
-            cb.store(
-              ci,
-              cb.binary(@moonnaga.Add, cb.load(ci), cb.const_u32(1U)),
-            )
-          },
-          break_if=end_c,
         )
       },
     )

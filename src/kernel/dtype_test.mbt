@@ -24,3 +24,34 @@ test "TileDType quantize_scalar and FP4 pack/unpack use moonnum/fp" {
   let unpacked = @kernel.unpack_fp4_tile(packed[:], 3)
   assert_eq(unpacked, [0.5, 1.5, -2.0])
 }
+
+///|
+test "zero-alloc slice pack/unpack roundtrips for Fp4, Int4, and MxBlock" {
+  let vals = [0.5, 1.5, -2.0, 3.0, -0.5]
+  let fp4_buf = @slice.MutByteSlice::alloc(4)
+  assert_eq(@kernel.pack_fp4_into(vals[:], fp4_buf), 3)
+  let fp4_out : Array[Double] = []
+  assert_eq(@kernel.unpack_fp4_into(fp4_buf, 5, fp4_out), 5)
+  assert_eq(fp4_out, vals)
+
+  let ints = [-8.0, -3.0, 0.0, 5.0, 7.0]
+  let i4_buf = @slice.MutByteSlice::alloc(4)
+  assert_eq(@kernel.pack_int4_into(ints[:], i4_buf), 3)
+  let i4_out : Array[Double] = []
+  assert_eq(@kernel.unpack_int4_into(i4_buf, 5, i4_out), 5)
+  assert_eq(i4_out, ints)
+
+  let f32_vals = Array::make(32, 1.0F)
+  let block = @kernel.quantize_mx_block(
+    f32_vals[:],
+    format=@fp.MxFormat::MxFp8E4M3,
+  )
+  let mx_buf = @slice.MutByteSlice::alloc(64)
+  let written = @kernel.pack_mx_into(block, mx_buf)
+  assert_true(written > 0)
+  assert_eq(@kernel.TileDType::MxFp4E2M1.bits(), 4)
+  assert_eq(@kernel.TileDType::MxFp6E3M2.bits(), 6)
+  assert_true(
+    @kernel.TileDType::MxFp8E4M3.mx_format() is Some(@fp.MxFormat::MxFp8E4M3),
+  )
+}

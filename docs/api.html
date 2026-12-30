@@ -87,7 +87,7 @@
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.2"/><path d="M12.5 12.5L17 17"/></svg>
           <input id="api-search" type="search" placeholder="Filter symbols, signatures, descriptions…" data-zh-placeholder="筛选符号、签名或描述…" autocomplete="off" spellcheck="false" aria-label="Filter API entries">
         </label>
-        <span class="api-count" id="api-count">All 292 entries</span>
+        <span class="api-count" id="api-count">All 294 entries</span>
       </div>
       <p class="api-intro" data-zh="接口按包分节：先列函数，再列错误与类型（方法紧随所属类型），最后是 trait、方法与实现。每条声明都带稳定锚点，便于在文章或 issue 中引用。">Entries are grouped by package: standalone functions first, then errors and types with their methods nested under the owning type, followed by traits, methods, and implementations. Every declaration carries a stable anchor for citing from articles or issue threads.</p>
       <div class="api-empty" id="api-empty" data-zh="没有与当前筛选匹配的声明。按 Esc 清空检索。">No declaration matches this filter. Press Esc to clear the search.</div>
@@ -1620,6 +1620,14 @@
 </div>
 <p class="api-desc">Synthesize minimal <code>Swizzle(B, M, S)</code> parameters for a <code>(rows × cols)</code> shared-memory tile accessed with column stride <code>rows</code>, formally checking bank-conflict freedom via <code>@layout.verify_bank_conflict_free</code>.</p>
 </article>
+<article class="api-item api-item--function" id="api-kernel-unpack-fp4-into" data-search="unpack_fp4_into pub fn unpack_fp4_into(@slice.mutbyteslice, int32, array[double]) -&gt; int32 raise @layout.refused unpack `count` `fp4e2m1` scalars directly from a `@slice.mutbyteslice` without allocating an intermediate `bytes` buffer.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn unpack_fp4_into(@slice.MutByteSlice, Int32, Array[Double]) -&gt; Int32 raise @layout.Refused</code>
+<a class="anchor" href="#api-kernel-unpack-fp4-into" aria-label="Link to unpack_fp4_into">#</a>
+</div>
+<p class="api-desc">Unpack <code>count</code> <code>Fp4E2M1</code> scalars directly from a <code>@slice.MutByteSlice</code> without allocating an intermediate <code>Bytes</code> buffer.</p>
+</article>
 <article class="api-item api-item--function" id="api-kernel-unpack-fp4-tile" data-search="unpack_fp4_tile pub fn unpack_fp4_tile(bytesview, int32) -&gt; array[double] unpack `count` `fp4e2m1` scalars from packed bytes via `@fp.fp4e2m1::unpack_pair`.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
@@ -1627,6 +1635,14 @@
 <a class="anchor" href="#api-kernel-unpack-fp4-tile" aria-label="Link to unpack_fp4_tile">#</a>
 </div>
 <p class="api-desc">Unpack <code>count</code> <code>Fp4E2M1</code> scalars from packed bytes via <code>@fp.Fp4E2M1::unpack_pair</code>.</p>
+</article>
+<article class="api-item api-item--function" id="api-kernel-unpack-int4-into" data-search="unpack_int4_into pub fn unpack_int4_into(@slice.mutbyteslice, int32, array[double]) -&gt; int32 raise @layout.refused unpack `count` signed symmetric 4-bit integers (`[-8, 7]`) directly from a `@slice.mutbyteslice` without allocating an intermediate `bytes` buffer.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn unpack_int4_into(@slice.MutByteSlice, Int32, Array[Double]) -&gt; Int32 raise @layout.Refused</code>
+<a class="anchor" href="#api-kernel-unpack-int4-into" aria-label="Link to unpack_int4_into">#</a>
+</div>
+<p class="api-desc">Unpack <code>count</code> signed symmetric 4-bit integers (<code>[-8, 7]</code>) directly from a <code>@slice.MutByteSlice</code> without allocating an intermediate <code>Bytes</code> buffer.</p>
 </article>
 <article class="api-item api-item--function" id="api-kernel-unpack-int4-tile" data-search="unpack_int4_tile pub fn unpack_int4_tile(bytesview, int32) -&gt; array[double] unpack `count` signed `int4` values from bytes packed by `pack_int4_tile`.">
 <div class="api-item__sig">
@@ -2341,13 +2357,13 @@
 </div>
 <p class="api-desc">Tight 4-wide unrolled <code>Float</code> execution path avoiding <code>Double</code> widening inside inner GEMM/Elementwise loops.</p>
 </article>
-<article class="api-item api-item--method" id="api-cpu-cpubackend-execute-nd" data-search="cpubackend::execute_nd pub fn cpubackend::execute_nd(self, @kernel.kernelspec, array[@moonvec.ndarray]) -&gt; array[@moonvec.ndarray] raise execute `spec` on the cpu backend directly over `moonvec.ndarray` buffers. preserves `@moonvec.f32` inputs through the dedicated `execute_f32` fast path.">
+<article class="api-item api-item--method" id="api-cpu-cpubackend-execute-nd" data-search="cpubackend::execute_nd pub fn cpubackend::execute_nd(self, @kernel.kernelspec, array[@moonvec.ndarray]) -&gt; array[@moonvec.ndarray] raise execute `spec` on the cpu backend directly over `moonvec.ndarray` buffers. contiguous `@moonvec.f32` `gemm` runs directly over `@slice.mutbyteslice` with zero `array[double]` or `array[float]` staging allocations.">
 <div class="api-item__sig">
 <span class="api-item__kind">method</span>
 <code>pub fn CpuBackend::execute_nd(Self, @kernel.KernelSpec, Array[@moonvec.NDArray]) -&gt; Array[@moonvec.NDArray] raise</code>
 <a class="anchor" href="#api-cpu-cpubackend-execute-nd" aria-label="Link to CpuBackend::execute_nd">#</a>
 </div>
-<p class="api-desc">Execute <code>spec</code> on the CPU backend directly over <code>moonvec.NDArray</code> buffers. Preserves <code>@moonvec.F32</code> inputs through the dedicated <code>execute_f32</code> fast path.</p>
+<p class="api-desc">Execute <code>spec</code> on the CPU backend directly over <code>moonvec.NDArray</code> buffers. Contiguous <code>@moonvec.F32</code> <code>Gemm</code> runs directly over <code>@slice.MutByteSlice</code> with zero <code>Array[Double]</code> or <code>Array[Float]</code> staging allocations.</p>
 </article>
 <article class="api-item api-item--method" id="api-cpu-cpubackend-name" data-search="cpubackend::name pub fn cpubackend::name(self) -&gt; string returns the backend name, `cpu`.">
 <div class="api-item__sig">

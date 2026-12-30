@@ -19,15 +19,21 @@ pub fn dot_f32_slice(
   while i + 4 <= len {
     let off_a = a_off + i * 4
     let off_b = b_off + i * 4
-    acc0 = acc0 + a.get_f32(off_a) * b.get_f32(off_b)
-    acc1 = acc1 + a.get_f32(off_a + 4) * b.get_f32(off_b + 4)
-    acc2 = acc2 + a.get_f32(off_a + 8) * b.get_f32(off_b + 8)
-    acc3 = acc3 + a.get_f32(off_a + 12) * b.get_f32(off_b + 12)
+    acc0 = acc0 +
+      a.get_f32(off_a, order=Little) * b.get_f32(off_b, order=Little)
+    acc1 = acc1 +
+      a.get_f32(off_a + 4, order=Little) * b.get_f32(off_b + 4, order=Little)
+    acc2 = acc2 +
+      a.get_f32(off_a + 8, order=Little) * b.get_f32(off_b + 8, order=Little)
+    acc3 = acc3 +
+      a.get_f32(off_a + 12, order=Little) * b.get_f32(off_b + 12, order=Little)
     i = i + 4
   }
   let mut acc = acc0 + acc1 + (acc2 + acc3)
   while i < len {
-    acc = acc + a.get_f32(a_off + i * 4) * b.get_f32(b_off + i * 4)
+    acc = acc +
+      a.get_f32(a_off + i * 4, order=Little) *
+      b.get_f32(b_off + i * 4, order=Little)
     i = i + 1
   }
   acc
@@ -160,23 +166,27 @@ pub fn gemm_f32_slices(
         let r = ctx.block_x
         let acc = Array::make(n, 0.0F)
         for kk in 0..<k {
-          let av = a.get_f32((r * k + kk) * 4)
+          let av = a.get_f32((r * k + kk) * 4, order=Little)
           let mut col = 0
           while col + 4 <= n {
             let b_off = (kk * n + col) * 4
-            acc[col] = acc[col] + av * b.get_f32(b_off)
-            acc[col + 1] = acc[col + 1] + av * b.get_f32(b_off + 4)
-            acc[col + 2] = acc[col + 2] + av * b.get_f32(b_off + 8)
-            acc[col + 3] = acc[col + 3] + av * b.get_f32(b_off + 12)
+            acc[col] = acc[col] + av * b.get_f32(b_off, order=Little)
+            acc[col + 1] = acc[col + 1] +
+              av * b.get_f32(b_off + 4, order=Little)
+            acc[col + 2] = acc[col + 2] +
+              av * b.get_f32(b_off + 8, order=Little)
+            acc[col + 3] = acc[col + 3] +
+              av * b.get_f32(b_off + 12, order=Little)
             col = col + 4
           }
           while col < n {
-            acc[col] = acc[col] + av * b.get_f32((kk * n + col) * 4)
+            acc[col] = acc[col] +
+              av * b.get_f32((kk * n + col) * 4, order=Little)
             col = col + 1
           }
         }
         for col in 0..<n {
-          tile.put_f32(col * 4, acc[col])
+          tile.put_f32(col * 4, acc[col], order=Little)
         }
       },
       knobs~,

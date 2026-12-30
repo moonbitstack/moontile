@@ -294,19 +294,43 @@ pub fn emit_naga(
       build_rope_module(seq_len, head_dim, theta, wg_x)
     FlashAttn(seq_len~, head_dim~) =>
       build_flash_attn_module(seq_len, head_dim, false, 1, 1, 0, wg_x)
-    FlashAttnEx(seq_len~, head_dim~, causal~, q_heads~, kv_heads~, window~)
-    | FlashAttn3(seq_len~, head_dim~, causal~, q_heads~, kv_heads~, window~, ..) =>
+    FlashAttnEx(seq_len~, head_dim~, causal~, q_heads~, kv_heads~, window~) =>
       build_flash_attn_module(
         seq_len, head_dim, causal, q_heads, kv_heads, window, wg_x,
+      )
+    FlashAttn3(
+      seq_len~,
+      head_dim~,
+      causal~,
+      q_heads~,
+      kv_heads~,
+      window~,
+      alibi_slope~,
+      page_size~,
+      paged_kv~,
+      fp8_scale~,
+    ) =>
+      build_flash_attn_module(
+        seq_len,
+        head_dim,
+        causal,
+        q_heads,
+        kv_heads,
+        window,
+        wg_x,
+        alibi_slope~,
+        page_size~,
+        paged_kv~,
+        fp8_scale~,
       )
     Reindex(out_len~, op~, ..) => build_reindex_module(out_len, op, wg_x)
     ReindexReduce(rows~, cols~, op~, reduce~, ..) =>
       build_reindex_reduce_module(rows, cols, op, reduce, wg_x)
-    AssocScan(rows~, cols~, ..) => build_scan_module(rows, cols, wg_x)
+    AssocScan(rows~, cols~, scan_op~) =>
+      build_assoc_scan_module(rows, cols, scan_op, wg_x)
     ChunkSsm(seq_len~, state_dim~, ..) =>
-      build_scan_module(state_dim, seq_len, wg_x)
-    Program(prog) =>
-      build_elementwise_module(@kernel.ElemOp::Scale(1.0), prog.out_len, wg_x)
+      build_chunk_ssm_module(seq_len, state_dim, wg_x)
+    Program(prog) => build_program_module(prog, wg_x)
     _ =>
       raise @kernel.Refused::UnsupportedOp(
         "WGSL emission for this op is not enabled yet",
