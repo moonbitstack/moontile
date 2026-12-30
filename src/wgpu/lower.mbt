@@ -272,7 +272,7 @@ fn build_reindex_reduce_module(
 
 ///|
 /// Build a validated `@moonnaga.Module` for `spec` using 100% typed
-/// `@moonnaga/build` IR construction (zero WGSL string拼接 for built-in ops;
+/// `@moonnaga/build` IR construction (zero WGSL string concatenation for built-in ops;
 /// only `KernelTier::Raw` parses user-supplied WGSL).
 pub fn emit_naga(
   spec : @kernel.KernelSpec,

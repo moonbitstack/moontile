@@ -16,8 +16,8 @@ pub fn CpuBackend::new(threads~ : Int32 = 4) -> CpuBackend {
 
 ///|
 /// Execute `spec` on the CPU backend directly over `moonvec.NDArray` buffers.
-/// Contiguous `@moonvec.F32` `Gemm` runs directly over `@slice.MutByteSlice`
-/// with zero `Array[Double]` or `Array[Float]` staging allocations.
+/// Contiguous `@moonvec.F32` `Gemm` and `Elementwise` run directly over
+/// `@slice.MutByteSlice` with zero `Array[Double]` or `Array[Float]` copies.
 pub fn CpuBackend::execute_nd(
   self : CpuBackend,
   spec : @kernel.KernelSpec,
@@ -39,6 +39,24 @@ pub fn CpuBackend::execute_nd(
             @moonvec.from_mut_byte_slice(c_slice, [m, n], dtype=@moonvec.F32),
           ]
         }
+      Elementwise(op) => {
+        let len = spec.outputs[0].len
+        let ok_b = inputs.length() < 2 ||
+          (inputs[1].is_contiguous() && inputs[1].dtype() == @moonvec.F32)
+        if inputs[0].is_contiguous() && ok_b && len >= 0 {
+          let a_slice = inputs[0].as_mut_byte_slice()
+          let b_slice = if inputs.length() > 1 {
+            inputs[1].as_mut_byte_slice()
+          } else {
+            a_slice
+          }
+          let out_slice = @slice.MutByteSlice::alloc(len * 4)
+          elem_f32_slices(self, op, a_slice, b_slice, out_slice, len)
+          return [
+            @moonvec.from_mut_byte_slice(out_slice, [len], dtype=@moonvec.F32),
+          ]
+        }
+      }
       _ => ()
     }
     let f_in : Array[Array[Float]] = []
@@ -147,73 +165,10 @@ pub impl @kernel.TileBackend for CpuBackend with fn execute(self, spec, inputs) 
       )
       [read_f64_array(out_buf, m * n)]
     }
-    RmsNorm(rows~, cols~, eps~) => {
-      if rows <= 0 || cols <= 0 {
-        return [[]]
-      }
-      let x = inputs[0]
-      let weight = inputs[1]
-      let tile_bytes = cols * 8
-      let out_buf = @slice.MutByteSlice::alloc(rows * tile_bytes)
-      ignore(
-        @omp.dispatch_grid_par(
-          @omp.Grid3::new(rows),
-          out_buf,
-          tile_bytes~,
-          (ctx, tile) => {
-            let r = ctx.block_x
-            let base = r * cols
-            let mut sq = 0.0
-            for c in 0..<cols {
-              let v = x[base + c]
-              sq = sq + v * v
-            }
-            let inv_rms = 1.0 / (sq / cols.to_double() + eps).sqrt()
-            for c in 0..<cols {
-              tile.put_f64(c * 8, x[base + c] * inv_rms * weight[c])
-            }
-          },
-          knobs~,
-        ),
-      )
-      [read_f64_array(out_buf, rows * cols)]
-    }
-    Conv2d(h~, w~, kh~, kw~, stride~, pad~) => {
-      let out_h = (h + 2 * pad - kh) / stride + 1
-      let out_w = (w + 2 * pad - kw) / stride + 1
-      if out_h <= 0 || out_w <= 0 {
-        return [[]]
-      }
-      let input = inputs[0]
-      let kern = inputs[1]
-      let tile_bytes = out_w * 8
-      let out_buf = @slice.MutByteSlice::alloc(out_h * tile_bytes)
-      ignore(
-        @omp.dispatch_grid_par(
-          @omp.Grid3::new(out_h),
-          out_buf,
-          tile_bytes~,
-          (ctx, tile) => {
-            let oy = ctx.block_x
-            for ox in 0..<out_w {
-              let mut acc = 0.0
-              for ky in 0..<kh {
-                for kx in 0..<kw {
-                  let iy = oy * stride + ky - pad
-                  let ix = ox * stride + kx - pad
-                  if iy >= 0 && iy < h && ix >= 0 && ix < w {
-                    acc = acc + input[iy * w + ix] * kern[ky * kw + kx]
-                  }
-                }
-              }
-              tile.put_f64(ox * 8, acc)
-            }
-          },
-          knobs~,
-        ),
-      )
-      [read_f64_array(out_buf, out_h * out_w)]
-    }
+    RmsNorm(rows~, cols~, eps~) =>
+      [cpu_rmsnorm(self.threads, rows, cols, eps, inputs)]
+    Conv2d(h~, w~, kh~, kw~, stride~, pad~) =>
+      [cpu_conv2d(self.threads, h, w, kh, kw, stride, pad, inputs)]
     FlashAttn(seq_len~, head_dim~) =>
       [
         cpu_flash_attn3(
@@ -276,79 +231,9 @@ pub impl @kernel.TileBackend for CpuBackend with fn execute(self, spec, inputs) 
           inputs,
         ),
       ]
-    Rope(seq_len~, head_dim~, theta~) => {
-      if seq_len <= 0 || head_dim <= 0 {
-        return [[]]
-      }
-      let x = inputs[0]
-      let half = head_dim / 2
-      let tile_bytes = head_dim * 8
-      let out_buf = @slice.MutByteSlice::alloc(seq_len * tile_bytes)
-      ignore(
-        @omp.dispatch_grid_par(
-          @omp.Grid3::new(seq_len),
-          out_buf,
-          tile_bytes~,
-          (ctx, tile) => {
-            let pos = ctx.block_x
-            let base = pos * head_dim
-            for k in 0..<half {
-              let exponent = (2 * k).to_double() / head_dim.to_double()
-              let inv_freq = 1.0 / @math.pow(theta, exponent)
-              let angle = pos.to_double() * inv_freq
-              let cos_a = @math.cos(angle)
-              let sin_a = @math.sin(angle)
-              let x0 = x[base + 2 * k]
-              let x1 = x[base + 2 * k + 1]
-              tile.put_f64(2 * k * 8, x0 * cos_a - x1 * sin_a)
-              tile.put_f64((2 * k + 1) * 8, x0 * sin_a + x1 * cos_a)
-            }
-            if head_dim % 2 == 1 {
-              tile.put_f64((head_dim - 1) * 8, x[base + head_dim - 1])
-            }
-          },
-          knobs~,
-        ),
-      )
-      [read_f64_array(out_buf, seq_len * head_dim)]
-    }
-    Softmax(rows~, cols~) => {
-      if rows <= 0 || cols <= 0 {
-        return [[]]
-      }
-      let x = inputs[0]
-      let tile_bytes = cols * 8
-      let out_buf = @slice.MutByteSlice::alloc(rows * tile_bytes)
-      ignore(
-        @omp.dispatch_grid_par(
-          @omp.Grid3::new(rows),
-          out_buf,
-          tile_bytes~,
-          (ctx, tile) => {
-            let r = ctx.block_x
-            let base = r * cols
-            let mut max_v = x[base]
-            for c in 1..<cols {
-              if x[base + c] > max_v {
-                max_v = x[base + c]
-              }
-            }
-            let exps = Array::make(cols, 0.0)
-            let mut sum_e = 0.0
-            for c in 0..<cols {
-              let e = @math.exp(x[base + c] - max_v)
-              exps[c] = e
-              sum_e = sum_e + e
-            }
-            for c in 0..<cols {
-              tile.put_f64(c * 8, exps[c] / sum_e)
-            }
-          },
-          knobs~,
-        ),
-      )
-      [read_f64_array(out_buf, rows * cols)]
-    }
+    Rope(seq_len~, head_dim~, theta~) =>
+      [cpu_rope(self.threads, seq_len, head_dim, theta, inputs)]
+    Softmax(rows~, cols~) => [cpu_softmax(self.threads, rows, cols, inputs)]
     MatMulQuant(m~, n~, k~, weight_dtype~, group_size~) =>
       [
         cpu_matmul_quant(

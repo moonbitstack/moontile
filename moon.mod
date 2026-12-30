@@ -1,6 +1,6 @@
 name = "moonbitstack/moontile"
 
-version = "0.2.1"
+version = "0.2.2"
 
 import {
   "moonbitstack/moonast@0.6.0",

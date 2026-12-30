@@ -43,3 +43,21 @@ test "CpuBackend::execute_nd runs contiguous F32 Gemm directly on MutByteSlice" 
   let mx = @cpu.cpu_mx_dot_f32(xa[:], xb[:], format=@kernel.MxFp8E4M3)
   assert_true((mx - 128.0F).abs() < 1.0F)
 }
+
+///|
+test "CpuBackend::execute_nd runs contiguous F32 Elementwise directly on MutByteSlice" {
+  let cpu = @cpu.CpuBackend::new(threads=2)
+  let spec = @kernel.elementwise_spec("relu_f32", @kernel.ElemOp::Relu, 4)
+  let x = @moonvec.from_doubles([-2.0, -0.5, 1.5, 3.0], [4], dtype=@moonvec.F32)
+  let outs = cpu.execute_nd(spec, [x])
+  assert_eq(outs.length(), 1)
+  assert_eq(outs[0].dtype(), @moonvec.F32)
+  assert_eq(outs[0].shape(), [4])
+  assert_eq(outs[0].to_doubles(), [0.0, 0.0, 1.5, 3.0])
+
+  let add_spec = @kernel.elementwise_spec("add_f32", @kernel.ElemOp::Add, 4)
+  let y = @moonvec.from_doubles([1.0, 2.0, 3.0, 4.0], [4], dtype=@moonvec.F32)
+  let add_out = cpu.execute_nd(add_spec, [x, y])
+  assert_eq(add_out[0].dtype(), @moonvec.F32)
+  assert_eq(add_out[0].to_doubles(), [-1.0, 1.5, 4.5, 7.0])
+}

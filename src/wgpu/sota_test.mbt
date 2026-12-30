@@ -11,6 +11,8 @@ test "wgpu emit_wgsl_subgroups supports two-stage cross-subgroup reduction" {
   assert_true(wgsl32.contains("subgroupAdd"))
   let wgsl16 = @wgpu.emit_wgsl_subgroups(spec, subgroups=true, subgroup_size=16)
   assert_true(wgsl16.contains("array<f32, 4>"))
+  let wgsl64 = @wgpu.emit_wgsl_subgroups(spec, subgroups=true, subgroup_size=64)
+  assert_true(wgsl64.contains("array<f32, 1>"))
 }
 
 ///|

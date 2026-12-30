@@ -21,6 +21,8 @@ pub fn cpu_mx_dot_f32(ArrayView[Float], ArrayView[Float], format? : @kernel.Tile
 
 pub fn dot_f32_slice(@slice.MutByteSlice, Int32, @slice.MutByteSlice, Int32, Int32) -> Float raise
 
+pub fn elem_f32_slices(CpuBackend, @kernel.ElemOp, @slice.MutByteSlice, @slice.MutByteSlice, @slice.MutByteSlice, Int32) -> Unit raise
+
 pub fn gemm_f32_slices(CpuBackend, @slice.MutByteSlice, @slice.MutByteSlice, @slice.MutByteSlice, Int32, Int32, Int32) -> Unit raise
 
 pub fn gemm_row_f32_tile(Array[Float], Array[Float], Int32, Int32, Int32, @slice.MutByteSlice) -> Unit raise

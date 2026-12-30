@@ -87,7 +87,7 @@
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.2"/><path d="M12.5 12.5L17 17"/></svg>
           <input id="api-search" type="search" placeholder="Filter symbols, signatures, descriptions…" data-zh-placeholder="筛选符号、签名或描述…" autocomplete="off" spellcheck="false" aria-label="Filter API entries">
         </label>
-        <span class="api-count" id="api-count">All 294 entries</span>
+        <span class="api-count" id="api-count">All 295 entries</span>
       </div>
       <p class="api-intro" data-zh="接口按包分节：先列函数，再列错误与类型（方法紧随所属类型），最后是 trait、方法与实现。每条声明都带稳定锚点，便于在文章或 issue 中引用。">Entries are grouped by package: standalone functions first, then errors and types with their methods nested under the owning type, followed by traits, methods, and implementations. Every declaration carries a stable anchor for citing from articles or issue threads.</p>
       <div class="api-empty" id="api-empty" data-zh="没有与当前筛选匹配的声明。按 Esc 清空检索。">No declaration matches this filter. Press Esc to clear the search.</div>
@@ -2303,6 +2303,14 @@
 </div>
 <p class="api-desc">Register-blocked 4-wide unrolled <code>f32</code> dot product directly over mutable byte slices (zero <code>Array[Double]</code> widening allocation).</p>
 </article>
+<article class="api-item api-item--function" id="api-cpu-elem-f32-slices" data-search="elem_f32_slices pub fn elem_f32_slices(cpubackend, @kernel.elemop, @slice.mutbyteslice, @slice.mutbyteslice, @slice.mutbyteslice, int32) -&gt; unit raise execute an `f32` elementwise op directly on mutable byte slices without `array[double]` or `array[float]` staging allocations.">
+<div class="api-item__sig">
+<span class="api-item__kind">fn</span>
+<code>pub fn elem_f32_slices(CpuBackend, @kernel.ElemOp, @slice.MutByteSlice, @slice.MutByteSlice, @slice.MutByteSlice, Int32) -&gt; Unit raise</code>
+<a class="anchor" href="#api-cpu-elem-f32-slices" aria-label="Link to elem_f32_slices">#</a>
+</div>
+<p class="api-desc">Execute an <code>f32</code> elementwise op directly on mutable byte slices without <code>Array[Double]</code> or <code>Array[Float]</code> staging allocations.</p>
+</article>
 <article class="api-item api-item--function" id="api-cpu-gemm-f32-slices" data-search="gemm_f32_slices pub fn gemm_f32_slices(cpubackend, @slice.mutbyteslice, @slice.mutbyteslice, @slice.mutbyteslice, int32, int32, int32) -&gt; unit raise execute an `f32` gemm directly on mutable byte slices without `array[double]` or `array[float]` staging allocations.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
@@ -2357,13 +2365,13 @@
 </div>
 <p class="api-desc">Tight 4-wide unrolled <code>Float</code> execution path avoiding <code>Double</code> widening inside inner GEMM/Elementwise loops.</p>
 </article>
-<article class="api-item api-item--method" id="api-cpu-cpubackend-execute-nd" data-search="cpubackend::execute_nd pub fn cpubackend::execute_nd(self, @kernel.kernelspec, array[@moonvec.ndarray]) -&gt; array[@moonvec.ndarray] raise execute `spec` on the cpu backend directly over `moonvec.ndarray` buffers. contiguous `@moonvec.f32` `gemm` runs directly over `@slice.mutbyteslice` with zero `array[double]` or `array[float]` staging allocations.">
+<article class="api-item api-item--method" id="api-cpu-cpubackend-execute-nd" data-search="cpubackend::execute_nd pub fn cpubackend::execute_nd(self, @kernel.kernelspec, array[@moonvec.ndarray]) -&gt; array[@moonvec.ndarray] raise execute `spec` on the cpu backend directly over `moonvec.ndarray` buffers. contiguous `@moonvec.f32` `gemm` and `elementwise` run directly over `@slice.mutbyteslice` with zero `array[double]` or `array[float]` copies.">
 <div class="api-item__sig">
 <span class="api-item__kind">method</span>
 <code>pub fn CpuBackend::execute_nd(Self, @kernel.KernelSpec, Array[@moonvec.NDArray]) -&gt; Array[@moonvec.NDArray] raise</code>
 <a class="anchor" href="#api-cpu-cpubackend-execute-nd" aria-label="Link to CpuBackend::execute_nd">#</a>
 </div>
-<p class="api-desc">Execute <code>spec</code> on the CPU backend directly over <code>moonvec.NDArray</code> buffers. Contiguous <code>@moonvec.F32</code> <code>Gemm</code> runs directly over <code>@slice.MutByteSlice</code> with zero <code>Array[Double]</code> or <code>Array[Float]</code> staging allocations.</p>
+<p class="api-desc">Execute <code>spec</code> on the CPU backend directly over <code>moonvec.NDArray</code> buffers. Contiguous <code>@moonvec.F32</code> <code>Gemm</code> and <code>Elementwise</code> run directly over <code>@slice.MutByteSlice</code> with zero <code>Array[Double]</code> or <code>Array[Float]</code> copies.</p>
 </article>
 <article class="api-item api-item--method" id="api-cpu-cpubackend-name" data-search="cpubackend::name pub fn cpubackend::name(self) -&gt; string returns the backend name, `cpu`.">
 <div class="api-item__sig">
@@ -2415,13 +2423,13 @@
 </div>
 <p class="api-desc">Cached autotuning: returns the stored winner immediately when <code>(adapter_name, candidates[0].op)</code> hits <code>cache</code>, otherwise benchmarks via <code>autotune</code> and records the winning entry in <code>cache</code>.</p>
 </article>
-<article class="api-item api-item--function" id="api-wgpu-emit-naga" data-search="emit_naga pub fn emit_naga(@kernel.kernelspec) -&gt; @moonnaga.module raise @layout.refused build a validated `@moonnaga.module` for `spec` using 100% typed `@moonnaga/build` ir construction (zero wgsl string拼接 for built-in ops; only `kerneltier::raw` parses user-supplied wgsl).">
+<article class="api-item api-item--function" id="api-wgpu-emit-naga" data-search="emit_naga pub fn emit_naga(@kernel.kernelspec) -&gt; @moonnaga.module raise @layout.refused build a validated `@moonnaga.module` for `spec` using 100% typed `@moonnaga/build` ir construction (zero wgsl string concatenation for built-in ops; only `kerneltier::raw` parses user-supplied wgsl).">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
 <code>pub fn emit_naga(@kernel.KernelSpec) -&gt; @moonnaga.Module raise @layout.Refused</code>
 <a class="anchor" href="#api-wgpu-emit-naga" aria-label="Link to emit_naga">#</a>
 </div>
-<p class="api-desc">Build a validated <code>@moonnaga.Module</code> for <code>spec</code> using 100% typed <code>@moonnaga/build</code> IR construction (zero WGSL string拼接 for built-in ops; only <code>KernelTier::Raw</code> parses user-supplied WGSL).</p>
+<p class="api-desc">Build a validated <code>@moonnaga.Module</code> for <code>spec</code> using 100% typed <code>@moonnaga/build</code> IR construction (zero WGSL string concatenation for built-in ops; only <code>KernelTier::Raw</code> parses user-supplied WGSL).</p>
 </article>
 <article class="api-item api-item--function" id="api-wgpu-emit-naga-coop" data-search="emit_naga_coop pub fn emit_naga_coop(@kernel.kernelspec, config? : coopmatrixconfig) -&gt; @moonnaga.module raise @layout.refused emit a `@moonnaga.module` targeting webgpu/vulkan cooperative matrix (`ty_coop_matrix`) when `config.hardware_coop` is `true`, otherwise falling back seamlessly to the validated register-tiled `emit_naga` path.">
 <div class="api-item__sig">
@@ -2836,7 +2844,7 @@
     </div>
     <div class="skin-note" data-zh="稀有版本会在首次访问时随机出现：微暖纸 5% · 黑白织纹 7% · 像素 5% · 新造型 5%，同一会话保持不变。">Rare editions roll once per session: warm stock 5% · grayscale weave 7% · pixel 5% · neoplastic 5%.</div>
     <div class="foot-base">
-      <span>moontile <!--gen:version-->0.2.1<!--/gen--> · 8 packages · Apache-2.0</span>
+      <span>moontile <!--gen:version-->0.2.2<!--/gen--> · 8 packages · Apache-2.0</span>
       <span><a href="./index.html" data-zh="概览">Overview</a> · <a href="./guide.html" data-zh="指南">Guide</a> · <a href="./api.html" data-zh="参考">Reference</a> · <a href="./lab.html" data-zh="工坊">Studio</a> · <a href="https://mooncakes.io/docs/moonbitstack/moontile" target="_blank" rel="noopener">mooncakes.io ↗</a></span>
     </div>
   </div>

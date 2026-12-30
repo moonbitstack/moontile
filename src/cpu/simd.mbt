@@ -193,3 +193,76 @@ pub fn gemm_f32_slices(
     ),
   )
 }
+
+///|
+/// Execute an `f32` elementwise op directly on mutable byte slices without
+/// `Array[Double]` or `Array[Float]` staging allocations.
+pub fn elem_f32_slices(
+  self : CpuBackend,
+  op : @kernel.ElemOp,
+  a : @slice.MutByteSlice,
+  b : @slice.MutByteSlice,
+  out : @slice.MutByteSlice,
+  len : Int32,
+) -> Unit raise {
+  if len <= 0 {
+    return
+  }
+  if len <= 64 {
+    for i in 0..<len {
+      let off = i * 4
+      let av = a.get_f32(off, order=Little)
+      let bv = b.get_f32(off, order=Little)
+      let rv = match op {
+        Add => av + bv
+        Sub => av - bv
+        Mul => av * bv
+        Div => if bv == 0.0F { 0.0F } else { av / bv }
+        Relu => if av > 0.0F { av } else { 0.0F }
+        Scale(s) => av * Float::from_double(s)
+        Fma(s, bias) => av * Float::from_double(s) + Float::from_double(bias)
+      }
+      out.put_f32(off, rv, order=Little)
+    }
+    return
+  }
+  let knobs = @omp.Knobs::new(threads=self.threads)
+  let tile_elems = if len % 64 == 0 {
+    64
+  } else if len % 16 == 0 {
+    16
+  } else if len % 4 == 0 {
+    4
+  } else {
+    1
+  }
+  let tiles = len / tile_elems
+  ignore(
+    @omp.dispatch_grid_par(
+      @omp.Grid3::new(tiles),
+      out,
+      tile_bytes=tile_elems * 4,
+      (ctx, tile) => {
+        let base = ctx.block_x * tile_elems
+        let end = if base + tile_elems <= len { base + tile_elems } else { len }
+        for i in base..<end {
+          let off = i * 4
+          let av = a.get_f32(off, order=Little)
+          let bv = b.get_f32(off, order=Little)
+          let rv = match op {
+            Add => av + bv
+            Sub => av - bv
+            Mul => av * bv
+            Div => if bv == 0.0F { 0.0F } else { av / bv }
+            Relu => if av > 0.0F { av } else { 0.0F }
+            Scale(s) => av * Float::from_double(s)
+            Fma(s, bias) =>
+              av * Float::from_double(s) + Float::from_double(bias)
+          }
+          tile.put_f32((i - base) * 4, rv, order=Little)
+        }
+      },
+      knobs~,
+    ),
+  )
+}
