@@ -2741,10 +2741,10 @@
 </div>
 <p class="api-desc">Padded axis length from <code>before</code>, <code>inner</code>, and <code>after</code> extents.</p>
 </article>
-<article class="api-item api-item--function" id="api-laws-paged-kv-phys-offset-bounded" data-search="paged_kv_phys_offset_bounded pub fn paged_kv_phys_offset_bounded(int32, int32, int32, int32) -&gt; int32 paged-kv physical offset stays inside `[0, total_pages * 16)`.">
+<article class="api-item api-item--function" id="api-laws-paged-kv-phys-offset-bounded" data-search="paged_kv_phys_offset_bounded pub fn paged_kv_phys_offset_bounded(int32, int32, int32) -&gt; int32 paged-kv physical offset stays inside `[0, total_pages * 16)`.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
-<code>pub fn paged_kv_phys_offset_bounded(Int32, Int32, Int32, Int32) -&gt; Int32</code>
+<code>pub fn paged_kv_phys_offset_bounded(Int32, Int32, Int32) -&gt; Int32</code>
 <a class="anchor" href="#api-laws-paged-kv-phys-offset-bounded" aria-label="Link to paged_kv_phys_offset_bounded">#</a>
 </div>
 <p class="api-desc">Paged-KV physical offset stays inside <code>[0, total_pages * 16)</code>.</p>
@@ -2781,21 +2781,21 @@
 </div>
 <p class="api-desc">Two-stage subgroup reduction covers every thread in the workgroup.</p>
 </article>
-<article class="api-item api-item--function" id="api-laws-swizzle-bank-disjoint" data-search="swizzle_bank_disjoint pub fn swizzle_bank_disjoint(int32, int32, int32) -&gt; bool distinct lanes shifted by the same row bias remain in distinct banks.">
+<article class="api-item api-item--function" id="api-laws-swizzle-bank-disjoint" data-search="swizzle_bank_disjoint pub fn swizzle_bank_disjoint(int32, int32, int32, int32) -&gt; bool distinct lanes shifted by the same row bias remain in distinct banks.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
-<code>pub fn swizzle_bank_disjoint(Int32, Int32, Int32) -&gt; Bool</code>
+<code>pub fn swizzle_bank_disjoint(Int32, Int32, Int32, Int32) -&gt; Bool</code>
 <a class="anchor" href="#api-laws-swizzle-bank-disjoint" aria-label="Link to swizzle_bank_disjoint">#</a>
 </div>
 <p class="api-desc">Distinct lanes shifted by the same row bias remain in distinct banks.</p>
 </article>
-<article class="api-item api-item--function" id="api-laws-swizzle-xor-involutive" data-search="swizzle_xor_involutive pub fn swizzle_xor_involutive(int32, int32) -&gt; int32 public function in package `moonbitstack/moontile/laws`.">
+<article class="api-item api-item--function" id="api-laws-swizzle-shift-roundtrip" data-search="swizzle_shift_roundtrip pub fn swizzle_shift_roundtrip(int32, int32, int32) -&gt; int32 modular bank-stride shift involution law: shifting and unshifting mod `banks` returns the original bank index.">
 <div class="api-item__sig">
 <span class="api-item__kind">fn</span>
-<code>pub fn swizzle_xor_involutive(Int32, Int32) -&gt; Int32</code>
-<a class="anchor" href="#api-laws-swizzle-xor-involutive" aria-label="Link to swizzle_xor_involutive">#</a>
+<code>pub fn swizzle_shift_roundtrip(Int32, Int32, Int32) -&gt; Int32</code>
+<a class="anchor" href="#api-laws-swizzle-shift-roundtrip" aria-label="Link to swizzle_shift_roundtrip">#</a>
 </div>
-<p class="api-desc">Public function in package <code>moonbitstack/moontile/laws</code>.</p>
+<p class="api-desc">Modular bank-stride shift involution law: shifting and unshifting mod <code>banks</code> returns the original bank index.</p>
 </article>
 <article class="api-item api-item--function" id="api-laws-tile-span-end" data-search="tile_span_end pub fn tile_span_end(int32, int32, int32) -&gt; int32 exclusive end offset of a tile span within `total` elements.">
 <div class="api-item__sig">

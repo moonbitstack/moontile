@@ -14,7 +14,7 @@ pub fn flash_online_norm_positive(Int32) -> Int32
 
 pub fn padded_size(Int32, Int32, Int32) -> Int32
 
-pub fn paged_kv_phys_offset_bounded(Int32, Int32, Int32, Int32) -> Int32
+pub fn paged_kv_phys_offset_bounded(Int32, Int32, Int32) -> Int32
 
 pub fn ring_producer_consumer_disjoint(Int32, Int32) -> Bool
 
@@ -24,9 +24,9 @@ pub fn stage_ring_slot(Int32, Int32) -> Int32
 
 pub fn subgroup_grid_covers_workgroup(Int32, Int32) -> Int32
 
-pub fn swizzle_bank_disjoint(Int32, Int32, Int32) -> Bool
+pub fn swizzle_bank_disjoint(Int32, Int32, Int32, Int32) -> Bool
 
-pub fn swizzle_xor_involutive(Int32, Int32) -> Int32
+pub fn swizzle_shift_roundtrip(Int32, Int32, Int32) -> Int32
 
 pub fn tile_span_end(Int32, Int32, Int32) -> Int32
 
